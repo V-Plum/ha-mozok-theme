@@ -36,6 +36,8 @@ SHOTS = {  # name: (page, dark, width, height)
     "light-inputs": ("#/lovelace/0", False, 900, 760),
     "dark-parts": ("#/lovelace/0", True, 1000, 1350),
     "light-parts": ("#/lovelace/0", False, 1000, 1350),
+    "dark-activity": ("#/lovelace/0", True, 960, 520),
+    "light-activity": ("#/lovelace/0", False, 960, 520),
     "dark-phone": ("#/lovelace/0", True, 400, 850),
 }
 APPLY = """(async () => {
@@ -144,7 +146,11 @@ PARTS = """(async () => {
     e.style.cssText = 'width:220px;--control-slider-thickness:42px;--control-slider-border-radius:var(--ha-border-radius-pill)';
   }
   for (const value of [0, 100]) {
-    const e = put('ha-control-slider', {value, min: 0, max: 100, mode: 'cursor'});
+    const e = put('ha-control-slider', {value, min: 0, max: 100, mode: 'cursor', showHandle: value === 0});
+    e.style.cssText = 'width:220px;--control-slider-thickness:42px;--control-slider-border-radius:var(--ha-border-radius-pill)';
+  }
+  for (const [value, showHandle, mode] of [[10, false, 'start'], [50, false, 'start'], [30, true, 'end']]) {
+    const e = put('ha-control-slider', {value, min: 0, max: 100, showHandle, mode});
     e.style.cssText = 'width:220px;--control-slider-thickness:42px;--control-slider-border-radius:var(--ha-border-radius-pill)';
   }
   const focused = put('ha-base-time-input', {label: 'Focused', format: 24, hours: 4, minutes: 10});
@@ -156,6 +162,34 @@ PARTS = """(async () => {
   await new Promise(r => setTimeout(r, 300));
 })()"""
 EXTRA["dark-parts"] = EXTRA["light-parts"] = PARTS
+# The activity card, scrolled a little, with one row as under the pointer.
+ACTIVITY = """(async () => {
+  const el = document.querySelector('ha-demo'), helpers = await window.loadCardHelpers(), c = el.hass.connection;
+  const real = c.subscribeMessage.bind(c), now = Date.now() / 1000;
+  const events = [...Array(14)].map((_, i) => ({when: now - i * 40000, name: 'Low battery, digest ' + i, domain: 'automation',
+    entity_id: 'automation.a', message: 'triggered', source: 'time'}));
+  c.subscribeMessage = (cb, msg, ...rest) => msg.type === 'logbook/event_stream'
+    ? (setTimeout(() => cb({events}), 50), Promise.resolve(() => {})) : real(cb, msg, ...rest);
+  el._updateHass({states: {...el.hass.states, 'automation.a': {entity_id: 'automation.a', state: 'on',
+    attributes: {friendly_name: 'Low battery'}, last_changed: new Date().toISOString(), last_updated: new Date().toISOString(),
+    context: {id: '1', user_id: null, parent_id: null}}},
+    config: {...el.hass.config, components: [...el.hass.config.components, 'logbook']}});
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:9;display:flex;gap:24px;padding:24px;align-items:flex-start;' +
+    'background:var(--ha-panel-background,var(--primary-background-color));font-family:var(--ha-font-family-body)';
+  el.shadowRoot.append(box);
+  for (const title of [undefined, 'Activity']) {
+    const card = helpers.createCardElement({type: 'logbook', target: {entity_id: ['automation.a']}, hours_to_show: 168, title});
+    card.hass = el.hass; card.style.cssText = 'width:440px;flex:none'; box.append(card);
+  }
+  await new Promise(r => setTimeout(r, 3000));
+  const deep = (root, f) => root.querySelectorAll('*').forEach(e => { f(e); if (e.shadowRoot) deep(e.shadowRoot, f); });
+  deep(box, e => { if (e.localName === 'lit-virtualizer') e.scrollTop = 30; });
+  await new Promise(r => setTimeout(r, 500));
+  let n = 0; deep(box, e => { if (e.classList?.contains('entry') && n++ % 4 === 2)
+    e.style.backgroundColor = 'rgba(var(--rgb-primary-text-color), 0.04)'; });
+})()"""
+EXTRA["dark-activity"] = EXTRA["light-activity"] = ACTIVITY
 AT_ONCE = 4  # browsers
 
 

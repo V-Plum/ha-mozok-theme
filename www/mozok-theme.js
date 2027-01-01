@@ -77,14 +77,16 @@ const fields = {
 
 // The filled part of a slider is as round as the slider itself, Home Assistant keeps it at 8 px. The handle is a dot in
 // the centre of that round end instead of a line: size and margins add up to the thickness, so at zero a circle remains.
+// In the big sliders of dialogs the dot sits nearer to the end: a full circle there would look like 40 % at zero.
 const sliders = {
   "ha-control-slider": `
     .slider .slider-track-bar { --slider-track-bar-border-radius: var(--control-slider-border-radius); }
-    .container:has(.show-handle) {
+    .container:has(.slider-track-bar) {
       --handle-size: min(0.4 * var(--control-slider-thickness), 24px);
-      --handle-margin: calc((var(--control-slider-thickness) - var(--handle-size)) / 2);
+      --handle-margin: min((var(--control-slider-thickness) - var(--handle-size)) / 2, 18px);
     }
-    .slider .slider-track-bar.show-handle::after {
+    .container .tooltip.show-handle { --slider-tooltip-offset: calc(0.5 * (2 * var(--handle-margin) + var(--handle-size))); }
+    .slider .slider-track-bar::after {
       width: var(--handle-size) !important;
       height: var(--handle-size) !important;
     }
@@ -141,12 +143,26 @@ const blocks = {
     code { border-radius: 6px; }`,
 };
 
+// Activity: rows keep a distance to the edges of the card, text stays where it was. The date that stays on top has
+// no band of another colour behind it: the list fades out under it instead.
+const activity = {
+  "hui-logbook-card": `
+    ha-logbook { margin-inline: 8px; --logbook-horizontal-padding: 8px; }`,
+  "ha-more-info-logbook": `
+    ha-logbook { margin-inline: 8px; --logbook-horizontal-padding: calc(var(--ha-space-6) - 8px); }`,
+  "ha-logbook-entry": `
+    .entry { border-radius: 12px; }`,
+  "ha-logbook-renderer": `
+    .floating-date { padding-top: var(--ha-space-2); background-color: transparent; }
+    .floating-date ~ lit-virtualizer { mask-image: linear-gradient(transparent 38px, #000 44px); }`,
+};
+
 // Dialogs hang on <body>, where Home Assistant names Roboto directly.
 const page = new CSSStyleSheet();
 page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); } }`);
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
-for (const [name, css] of Object.entries({ ...fields, ...sliders, ...gauge, ...buttons, ...blocks })) {
+for (const [name, css] of Object.entries({ ...fields, ...sliders, ...gauge, ...buttons, ...blocks, ...activity })) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`${WHEN} {${css}}`);
   customElements.whenDefined(name).then((component) => {

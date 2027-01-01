@@ -64,10 +64,12 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
   so that one has to stay opaque.
 - **Date with time** fits into its card. Home Assistant 2026.12 lets it stick out by about 35 px in a 381 px
   wide card with the default theme too.
-- **Sliders**: the filled part is as round as the slider, its handle is a dot in the centre of the round end.
+- **Sliders**: the filled part is as round as the slider, its handle is a dot in the centre of the round end
+  (nearer to the end in the big sliders of dialogs, so that the filled part does not mislead).
 - **Gauges**: round ends of the scale. The end of a value without a needle is round too and reaches half a stroke further.
 - **Button card**: side margins for the name, two lines at most. **Row of buttons**: 40 px high, a circle when there is no name.
 - **Alerts and code blocks**: radius 12 instead of 4.
+- **Activity**: rows are rounded and do not touch the edges of the card; the list fades out under the date on top.
 - **Dialogs** use the font of the theme.
 
 An own module rather than card-mod or UIX: nothing else to install, no work per card, and the rules are applied
