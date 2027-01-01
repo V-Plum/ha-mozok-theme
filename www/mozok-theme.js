@@ -75,10 +75,19 @@ const fields = {
     div.both ha-time-input { flex: none; }`,
 };
 
-// The filled part of a slider is as round as the slider itself, Home Assistant keeps it at 8 px.
+// The filled part of a slider is as round as the slider itself, Home Assistant keeps it at 8 px. The handle is a dot in
+// the centre of that round end instead of a line: size and margins add up to the thickness, so at zero a circle remains.
 const sliders = {
   "ha-control-slider": `
     .slider .slider-track-bar { --slider-track-bar-border-radius: var(--control-slider-border-radius); }
+    .container:has(.show-handle) {
+      --handle-size: min(0.4 * var(--control-slider-thickness), 24px);
+      --handle-margin: calc((var(--control-slider-thickness) - var(--handle-size)) / 2);
+    }
+    .slider .slider-track-bar.show-handle::after {
+      width: var(--handle-size) !important;
+      height: var(--handle-size) !important;
+    }
     .slider .slider-track-cursor { border-radius: var(--control-slider-border-radius); }`,
 };
 
