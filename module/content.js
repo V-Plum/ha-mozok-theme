@@ -14,6 +14,11 @@ const blocks = {
   "ha-alert": `
     .issue-type { padding: var(--ha-alert-padding, 10px 12px); }
     .issue-type::after { border-radius: calc(var(--ha-border-radius-sm, 4px) * 3); }`,
+  // Maps outside cards: the dialog of a person, the choice of a place.
+  "more-info-person": `
+    ha-map { border-radius: 16px; overflow: hidden; }`,
+  "ha-selector-location": `
+    ha-locations-editor { display: block; border-radius: 16px; overflow: hidden; }`,
   "ha-markdown": `
     pre { border-radius: 12px; }
     code { border-radius: 6px; }${link}`,

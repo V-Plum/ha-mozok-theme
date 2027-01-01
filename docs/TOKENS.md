@@ -70,7 +70,7 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Gauges**: a thinner scale, 8 instead of 12, with round ends. The end of a value without a needle is round too and reaches half a stroke further.
 - **Button card**: side margins for the name, two lines at most. **Row of buttons**: 40 px high, a circle when there is no name.
 - **Links** in Markdown and in the link row react to the pointer.
-- **Alerts and code blocks**: radius 12 instead of 4.
+- **Alerts and code blocks**: radius 12 instead of 4. **Maps** in dialogs: radius 16.
 - **Activity**: rows are rounded and do not touch the edges of the card; the list ends under the date on top.
 - **Time fields**: the colon stands at the height of the digits, with and without labels.
 - **Menus** are lighter than what lies below them; the chosen row and the one under the pointer are rounded patches.
