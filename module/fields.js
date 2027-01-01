@@ -1,0 +1,81 @@
+// Fields as in Mozok: a quiet surface with a hairline, radius 12, no line below.
+const fields = {
+  "ha-input": `
+    :host { min-width: 0; }
+    :host([appearance="material"]) wa-input::part(base) {
+      height: 48px;
+      padding: 0 14px;
+      border-radius: var(--mozok-field-radius, 12px);
+      box-shadow: var(--mozok-field-ring, inset 0 0 0 1px var(--divider-color));
+      transition: background-color 140ms, box-shadow 140ms;
+    }
+    :host([appearance="material"]) wa-input:not([disabled])::part(base) {
+      background-color: var(--mozok-field-background, var(--mozok-field-fill));
+    }
+    :host([appearance="material"]) wa-input.no-label::part(base) { height: 40px; }
+    :host([appearance="material"]) wa-input:not([disabled])::part(base):hover {
+      background-color: var(--mozok-field-background, var(--mozok-field-fill-hover));
+    }
+    :host([appearance="material"]) wa-input::part(base)::after { display: none; }
+    :host([appearance="material"]:focus-within) wa-input::part(base) {
+      box-shadow: var(--mozok-field-focus-ring, inset 0 0 0 2px var(--primary-color));
+    }
+    :host([appearance="material"]) wa-input.invalid:not([disabled])::part(base) {
+      box-shadow: inset 0 0 0 2px var(--error-color);
+    }
+    :host([appearance="material"]) wa-input::part(label) { padding-inline-start: calc(var(--start-slot-width, 0px) + 14px); padding-top: 16px; }
+    :host([appearance="material"]) wa-input.label-raised::part(label),
+    :host([appearance="material"][type="date"]) wa-input::part(label),
+    :host([appearance="material"][type="color"]) wa-input::part(label),
+    :host([appearance="material"]:focus-within) wa-input::part(label) { padding-top: 8px; }
+    :host([appearance="material"]) wa-input::part(input) { min-width: 0; }
+    :host([appearance="material"]) wa-input::part(end) { margin-inline-start: var(--mozok-field-end-gap, 8px); }`,
+  "ha-picker-field": `
+    .field {
+      border-radius: var(--mozok-field-radius, 12px);
+      box-shadow: var(--mozok-field-ring, inset 0 0 0 1px var(--divider-color));
+      transition: background-color 140ms, box-shadow 140ms;
+    }
+    .field:not(.disabled) { background-color: var(--mozok-field-background, var(--mozok-field-fill)); }
+    .field:not(.disabled):hover { background-color: var(--mozok-field-background, var(--mozok-field-fill-hover)); }
+    .field::after { display: none; }
+    .field:focus-within { box-shadow: var(--mozok-field-focus-ring, inset 0 0 0 2px var(--primary-color)); }
+    :host([invalid]) .field { box-shadow: inset 0 0 0 2px var(--error-color); }
+    ha-combo-box-item {
+      --ha-combo-box-item-min-height: 48px;
+      --ha-combo-box-item-two-line-min-height: 48px;
+      --ha-combo-box-item-padding-inline-start: 14px;
+    }`,
+  "ha-base-time-input": `
+    .time-input-wrap {
+      border-radius: 12px;
+      padding-right: 0;
+      background-color: var(--mozok-field-fill);
+      box-shadow: inset 0 0 0 1px var(--divider-color);
+    }
+    .time-input-wrap:focus-within { box-shadow: inset 0 0 0 2px var(--primary-color); }
+    ha-input, ha-select {
+      --mozok-field-radius: 0;
+      --mozok-field-background: transparent;
+      --mozok-field-ring: none;
+      --mozok-field-focus-ring: none;
+      --mozok-field-end-gap: 0px;
+    }
+    ha-input { height: 48px; width: 46px; }
+    ha-select { margin-inline-end: 0; }
+    .time-separator, .sign, .sign-divider, ha-icon-button { height: 48px; border-bottom: none; background-color: transparent; }`,
+  "ha-labels-picker": `
+    ha-chip-set {
+      border: none;
+      border-radius: 12px;
+      background-color: var(--mozok-field-fill);
+      box-shadow: inset 0 0 0 1px var(--divider-color);
+    }`,
+  // Home Assistant leaves room for a hint below every field, in a row that pushes the field off the middle.
+  "hui-entities-card": `
+    #states { --ha-input-padding-bottom: 0px; }`,
+  "hui-input-datetime-entity-row": `
+    div.both { min-width: 0; }
+    div.both ha-date-input { flex: 1 1 0; min-width: 0; }
+    div.both ha-time-input { flex: none; }`,
+};
