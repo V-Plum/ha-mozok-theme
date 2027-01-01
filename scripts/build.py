@@ -94,6 +94,14 @@ def problems(frontend: Path | None) -> list[str]:
                 ratio = contrast(v[text], opaque(v[bg], v["primary-background-color"]))
                 if ratio < least:
                     found.append(f"{theme}, {m}: {text} on {bg} is {ratio:.2f}, needs {least}")
+            for kind in ("quiet", "normal"):  # tonal buttons and chosen rows: a veil over whatever lies below
+                for state in ("resting", "hover"):
+                    for under in ("primary-background-color", "card-background-color", "ha-dialog-surface-background"):
+                        fill = f"ha-color-fill-primary-{kind}-{state}"
+                        below = opaque(v[fill], opaque(v[under], v["primary-background-color"]))
+                        ratio = contrast(v[f"ha-color-on-primary-{kind}"], below)
+                        if ratio < 4.5:
+                            found.append(f"{theme}, {m}: on-primary-{kind} on {fill} over {under} is {ratio:.2f}, needs 4.5")
             if theme == "Mozok":
                 for colour, alpha in glow_colours(MODES[m][0]):
                     page = blend(colour, alpha, v["primary-background-color"])

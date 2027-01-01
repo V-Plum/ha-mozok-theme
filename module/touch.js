@@ -20,8 +20,10 @@ function liveCard(event) {
   let whole = false;
   for (const el of event.composedPath()) {
     if (!(el instanceof Element)) continue;
-    if (el.localName === "ha-card") return whole || el.matches("[role=button], .action, .clickable") ? el : null;
-    if (el.matches(".background[role=button]")) whole = true;
+    // a button card calls itself a button even when it does nothing, but then it cannot be focused
+    if (el.localName === "ha-card") return whole || el.matches("[role=button][tabindex], .action, .clickable") ? el : null;
+    // the icon of a tile has such a part too, with one more class
+    if (el.matches(".background[role=button]:not(.container)")) whole = true;
     else if (el.matches(CONTROLS)) return null;
   }
   return null;

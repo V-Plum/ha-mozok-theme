@@ -15,6 +15,9 @@ const menus = {
     :host([selected]) { color: var(--primary-text-color); }
     :host([selected]) { background-color: color-mix(in srgb, var(--primary-color) 24%, transparent); }
     :host([selected]:hover) { background-color: color-mix(in srgb, var(--primary-color) 32%, transparent); }
+    /* some menus mark the chosen row with a class from outside */
+    :host(.selected) { color: var(--primary-text-color) !important; }
+    :host([selected]) #details, :host(.selected) #details { color: var(--primary-text-color); }
     #icon ::slotted(*) { color: var(--secondary-text-color); }
     :host([selected]) #icon ::slotted(*) { color: var(--primary-color); }`,
   "ha-list-item-option": `

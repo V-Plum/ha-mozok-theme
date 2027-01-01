@@ -69,13 +69,13 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "accent-color": accent,
             "text-accent-color": t["on_accent"],
             # plain and filled buttons: palette steps give a second, duller blue in the dark mode
-            "ha-color-on-primary-normal": accent if dark else oklch(l - 0.06, c, h),
-            "ha-color-on-primary-quiet": accent if dark else oklch(l - 0.03, c, h),
+            "ha-color-on-primary-normal": accent if dark else oklch(l - 0.09, c, h),
+            "ha-color-on-primary-quiet": accent if dark else oklch(l - 0.06, c, h),
             "ha-color-fill-primary-loud-hover": oklch(l + (0.04 if dark else -0.04), c, h),
             # chosen rows, tonal buttons: a veil of the accent, as in Mozok, instead of a palette step (navy when dark)
             **{f"ha-color-fill-primary-{kind}-{state}": rgba(accent, alpha) for kind, state, alpha in (
-                ("quiet", "resting", 0.13), ("quiet", "hover", 0.2), ("quiet", "active", 0.13),
-                ("normal", "resting", 0.18), ("normal", "hover", 0.26), ("normal", "active", 0.18))},
+                ("quiet", "resting", 0.1), ("quiet", "hover", 0.15), ("quiet", "active", 0.1),
+                ("normal", "resting", 0.15), ("normal", "hover", 0.21), ("normal", "active", 0.15))},
         },
         "State": {
             "success-color": ok,

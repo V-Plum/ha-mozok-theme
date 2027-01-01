@@ -77,7 +77,7 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Sidebar**: a floating pane of glass, 8 px wider than the standard one; the current page is a round mark in the accent.
 - **Cards that do something** get brighter under the mouse and slightly smaller while pressed. Controls inside a card
   do not press the card.
-- **Movement**: switches end with a small swing, views rise by 6 px when they open, dialogs appear softly.
+- **Movement**: switches end with a small swing, views and dialogs appear softly.
 - **Attention**: alert cards, error messages, a triggered alarm and a jammed lock breathe slowly. Nothing else moves by itself.
 - **Dialogs** use the font of the theme.
 

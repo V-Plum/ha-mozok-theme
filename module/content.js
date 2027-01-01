@@ -19,6 +19,10 @@ const blocks = {
     ha-map { border-radius: 16px; overflow: hidden; }`,
   "ha-selector-location": `
     ha-locations-editor { display: block; border-radius: 16px; overflow: hidden; }`,
+  // Lies over the text of its row: the soft accent needs something opaque below.
+  "ha-automation-row-event-chip": `
+    button, div { background: linear-gradient(var(--background-color) 0 0), var(--card-background-color); }
+    button:hover { background: linear-gradient(var(--background-color-hover) 0 0), var(--card-background-color); }`,
   "ha-markdown": `
     pre { border-radius: 12px; }
     code { border-radius: 6px; }${link}`,

@@ -57,6 +57,10 @@ const blocks = {
     ha-map { border-radius: 16px; overflow: hidden; }`,
   "ha-selector-location": `
     ha-locations-editor { display: block; border-radius: 16px; overflow: hidden; }`,
+  // Lies over the text of its row: the soft accent needs something opaque below.
+  "ha-automation-row-event-chip": `
+    button, div { background: linear-gradient(var(--background-color) 0 0), var(--card-background-color); }
+    button:hover { background: linear-gradient(var(--background-color-hover) 0 0), var(--card-background-color); }`,
   "ha-markdown": `
     pre { border-radius: 12px; }
     code { border-radius: 6px; }${link}`,
@@ -245,6 +249,9 @@ const menus = {
     :host([selected]) { color: var(--primary-text-color); }
     :host([selected]) { background-color: color-mix(in srgb, var(--primary-color) 24%, transparent); }
     :host([selected]:hover) { background-color: color-mix(in srgb, var(--primary-color) 32%, transparent); }
+    /* some menus mark the chosen row with a class from outside */
+    :host(.selected) { color: var(--primary-text-color) !important; }
+    :host([selected]) #details, :host(.selected) #details { color: var(--primary-text-color); }
     #icon ::slotted(*) { color: var(--secondary-text-color); }
     :host([selected]) #icon ::slotted(*) { color: var(--primary-color); }`,
   "ha-list-item-option": `
@@ -283,10 +290,10 @@ const motion = moving({
   "ha-gauge": `
     .value { transition: stroke-dashoffset 900ms ${EASE}; }
     .needle { transition: transform 900ms ${EASE}; }`,
-  // A view rises by 6 px when it opens, as the pages of Mozok do.
+  // Pages of Mozok also rise by 6 px. Here that would throw fixed bars and buttons of the view out of place meanwhile.
   "hui-root": `
-    hui-view-container > hui-view { animation: mozok-rise 220ms ${EASE}; }
-    @keyframes mozok-rise { from { opacity: 0; transform: translateY(6px); } }`,
+    hui-view-container > hui-view { animation: mozok-appear 220ms ${EASE}; }
+    @keyframes mozok-appear { from { opacity: 0; } }`,
   "wa-dialog": `
     .dialog.show { animation: mozok-dialog var(--show-duration) ${EASE}; }
     .dialog.hide { animation: mozok-dialog var(--hide-duration) ease reverse; }
@@ -314,6 +321,8 @@ const alarms = {  // the tint itself stays without motion; the icon no longer bl
 };
 const breathing = moving({
   "hui-alert-card": `
+    :host { --ha-alert-pulse-duration: 1.8s; --ha-alert-pulse-opacity: 0.24; }`,
+  "hui-alert-badge": `
     :host { --ha-alert-pulse-duration: 1.8s; --ha-alert-pulse-opacity: 0.24; }`,
   "ha-alert": `
     .issue-type.error::after { animation: mozok-breathe 3.6s ease-in-out infinite; }
@@ -389,8 +398,10 @@ function liveCard(event) {
   let whole = false;
   for (const el of event.composedPath()) {
     if (!(el instanceof Element)) continue;
-    if (el.localName === "ha-card") return whole || el.matches("[role=button], .action, .clickable") ? el : null;
-    if (el.matches(".background[role=button]")) whole = true;
+    // a button card calls itself a button even when it does nothing, but then it cannot be focused
+    if (el.localName === "ha-card") return whole || el.matches("[role=button][tabindex], .action, .clickable") ? el : null;
+    // the icon of a tile has such a part too, with one more class
+    if (el.matches(".background[role=button]:not(.container)")) whole = true;
     else if (el.matches(CONTROLS)) return null;
   }
   return null;
