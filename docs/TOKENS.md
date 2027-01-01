@@ -24,7 +24,7 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
 | `--edge`, `--shadow`, `--shadow-l` | | | `ha-card-box-shadow`, `dialog-box-shadow` |
 | `--glow` and `body::before` | 0.22 | 0.3 | `ha-panel-background` |
 | `--r-m`, `--r-l` | 22px, 28px | | `ha-card-border-radius`, `ha-dialog-border-radius` |
-| pills | 999px | | `ha-card-features-border-radius`; buttons are pills in Home Assistant already |
+| pills | 999px | | `ha-card-features-border-radius`, `ha-border-radius-6xl` (big controls in dialogs); buttons are pills in Home Assistant already |
 
 ## Decisions
 
@@ -52,10 +52,32 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
   red in the dark mode.
 - **Energy dashboard colours are left alone.** Their meaning (solar, grid, gas) is a Home Assistant convention.
 
+## The optional module
+
+`www/mozok-theme.js` covers what variables cannot reach. It adds style sheets to Home Assistant's own components
+and works only where a Mozok theme sets `--mozok-module: 1`. A card or view with another theme inside a page with
+Mozok keeps these styles; with Mozok on a single view only, dialogs keep the look of the theme of the page.
+
+- **Fields** (number, text, list, date, time): radius 12, a quiet surface with a hairline instead of the line
+  below, 40 px high, 48 px with a label; lists are always 48 px. Search fields and text areas are not covered.
+  Their translucent surface is `--mozok-field-fill`: Home Assistant paints `--ha-color-form-background` in layers,
+  so that one has to stay opaque.
+- **Date with time** fits into its card. Home Assistant 2026.12 lets it stick out by about 35 px in a 381 px
+  wide card with the default theme too.
+- **Sliders**: the filled part is as round as the slider.
+- **Gauges**: round ends of the scale. The end of a value without a needle is round too and reaches half a stroke further.
+- **Button card**: side margins for the name, two lines at most. **Row of buttons**: 40 px high, a circle when there is no name.
+- **Alerts and code blocks**: radius 12 instead of 4.
+- **Dialogs** use the font of the theme.
+
+An own module rather than card-mod or UIX: nothing else to install, no work per card, and the rules are applied
+once per component type, not by watching the page. The price is that it depends on the inner names of Home
+Assistant's components. If one is renamed, that element goes back to its standard look and nothing breaks.
+
 ## Known limitations
 
-Dialogs and charts keep Roboto: the page and the chart component name that font directly, not through a
-variable. Table digits (`tabular-nums`) and heading weights have no variables either.
+Charts keep Roboto, and so do dialogs without the module: the page and the chart component name that font
+directly, not through a variable. Table digits (`tabular-nums`) and heading weights have no variables either.
 
 Only in *Mozok*, because of the glass:
 
