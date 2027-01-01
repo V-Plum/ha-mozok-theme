@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+Only the instructions changed: the module now installs from the Marketplace, from its own repository
+[ha-mozok-theme-module](https://github.com/V-Plum/ha-mozok-theme-module).
+
 ## 1.0.0
 
 The first release.
