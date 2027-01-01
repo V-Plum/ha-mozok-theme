@@ -18,6 +18,7 @@ from preview import ROOT, SHOTS
 NOISE = 12  # of 255: softer differences cannot be seen
 LEAST = 0.0002  # share of the pixels
 TAKES = 3  # how often a page that differs is drawn again
+MANY = 8  # pages: when so many differ the change is real, and drawing them again once is enough
 FAINT, WIDE = 2, 0.05  # a change too soft to be counted above still counts when it covers this share of the page
 
 
@@ -55,7 +56,8 @@ def main() -> int:
     masks = {name: both for name, both in masks.items() if counts(*both)}
     # Chrome now and then draws a line of text a part of a pixel aside. Draw again what differs: a real change is there every
     # time, and what differs between two pictures of the same version is chance.
-    for take in range(1, 1 + TAKES):
+    suspects = list(masks)
+    for take in range(1, 1 + (TAKES if len(masks) <= MANY else 1)):
         if not masks:
             break
         out = a.out / f"take-{take}"
@@ -79,6 +81,8 @@ def main() -> int:
         sheet.save(a.out / f"changed-{name}.png")
         lines.append(f"| {name} | {share(both[0]):.2%} | {share(both[1]):.2%} |")
     text = "\n".join(["| Page | Clearly changed | Changed at all |", "|---|---|---|", *lines]) if lines else f"Nothing above the threshold on {len(a.only)} pages."
+    if unsure := [name for name in suspects if name not in masks]:  # or something in the theme itself is different every time
+        text += f"\n\nDifferent from one picture to the next, so not counted: {', '.join(unsure)}."
     print(text)
     if a.summary:
         with a.summary.open("a", encoding="utf-8") as f:
