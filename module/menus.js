@@ -6,6 +6,8 @@ const MENU = `
       --wa-color-neutral-fill-normal: color-mix(in srgb, var(--primary-text-color) 11%, transparent);
       --wa-border-radius-m: 16px;
       --wa-border-radius-s: 12px;`;
+const ROW_BOX = `
+    ha-list-item-button { --mozok-row-inset: 0px; --mozok-row-radius: var(--ha-border-radius-lg); }`;
 const menus = {
   "ha-dropdown": `
     :host {${MENU} }
@@ -20,6 +22,14 @@ const menus = {
     :host([selected]) #details, :host(.selected) #details { color: var(--primary-text-color); }
     #icon ::slotted(*) { color: var(--secondary-text-color); }
     :host([selected]) #icon ::slotted(*) { color: var(--primary-color); }`,
+  // Rows of settings lists run from edge to edge. Only the highlight moves away from the edges, the text stays.
+  "ha-list-item-button": `
+    :host { --ha-list-item-focus-radius: var(--mozok-row-radius, 18px); }
+    ha-ripple, .control::before { inset: var(--mozok-row-inset, 4px); border-radius: var(--mozok-row-radius, 18px); }`,
+  // rows that are rounded boxes themselves
+  "ha-domain-integrations": ROW_BOX,
+  "ha-automation-add-items": ROW_BOX,
+  "hui-map-overview": ROW_BOX,
   "ha-list-item-option": `
     :host([appearance="line"]) .base { border-radius: 12px; }
     :host([appearance="line"][selected]:not([disabled])) { color: var(--primary-text-color); }`,
