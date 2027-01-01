@@ -17,6 +17,14 @@ const blocks = {
   // Maps outside cards: the dialog of a person, the choice of a place.
   "more-info-person": `
     ha-map { border-radius: 16px; overflow: hidden; }`,
+  // The dialog keeps room for a scroll bar at one side even without one, so its content is off centre. The reason is a
+  // steady width; this keeps it too, but the bar takes its room from the padding.
+  "ha-more-info-dialog": `
+    .content-wrapper { container-type: inline-size; }
+    .content { scrollbar-gutter: auto; overflow-x: hidden; }
+    .content > * { box-sizing: border-box; width: 100cqi; }
+    /* these two reach the edges */
+    .content > ha-more-info-add-to, ha-adaptive-dialog.camera .content > * { width: auto; }`,
   "ha-selector-location": `
     ha-locations-editor { display: block; border-radius: 16px; overflow: hidden; }`,
   // Lies over the text of its row: the soft accent needs something opaque below.

@@ -55,6 +55,14 @@ const blocks = {
   // Maps outside cards: the dialog of a person, the choice of a place.
   "more-info-person": `
     ha-map { border-radius: 16px; overflow: hidden; }`,
+  // The dialog keeps room for a scroll bar at one side even without one, so its content is off centre. The reason is a
+  // steady width; this keeps it too, but the bar takes its room from the padding.
+  "ha-more-info-dialog": `
+    .content-wrapper { container-type: inline-size; }
+    .content { scrollbar-gutter: auto; overflow-x: hidden; }
+    .content > * { box-sizing: border-box; width: 100cqi; }
+    /* these two reach the edges */
+    .content > ha-more-info-add-to, ha-adaptive-dialog.camera .content > * { width: auto; }`,
   "ha-selector-location": `
     ha-locations-editor { display: block; border-radius: 16px; overflow: hidden; }`,
   // Lies over the text of its row: the soft accent needs something opaque below.
@@ -527,6 +535,30 @@ const players = {
     :host { height: 1.4em; }`,
 };
 
+// Lists with a search field: quick search, the choice of an entity. The title of the group stays on top while its rows
+// scroll. It has no band of another colour: the rows end below it instead, only the scroll bar goes on beside it.
+const picker = {
+  "ha-section-title": `
+    :host { background-color: var(--mozok-title-fill, var(--ha-color-fill-neutral-quiet-resting)); }`,
+  "ha-picker-combo-box": `
+    :host { --mozok-title-fill: transparent; --mozok-list-bar: 90deg; }
+    :host(:dir(rtl)) { --mozok-list-bar: -90deg; }
+    .list {
+      --mozok-option-shape: inset(0 8px round 14px);
+      --ha-list-item-active-background: color-mix(in srgb, var(--primary-text-color) 9%, transparent);
+    }
+    .section-title { white-space: nowrap; overflow: hidden; }
+    .section-title-wrapper:has(.show) + .list-wrapper .list {
+      mask: linear-gradient(transparent 28px, #000 36px),
+        linear-gradient(var(--mozok-list-bar), transparent calc(100% - 10px), #000 0);
+      border-top-color: transparent;
+    }
+    .section-title-wrapper:has(.show) + .list-wrapper .fade-top { display: none; }`,
+  // the fill of a row reaches from edge to edge, the text has a distance to them
+  "ha-list-item-option": `
+    :host([appearance="line"]) .base { clip-path: var(--mozok-option-shape, none); }`,
+};
+
 // The sidebar is a pane of glass that floats over the page, the current page a round mark in the accent colour. Every
 // layout reads the width of the sidebar from one variable, so the distance to the edges is added there.
 const shell = {
@@ -612,20 +644,36 @@ page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); --mo
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, shell, header, touch, pressing, motion, alarms, breathing];
-for (const [name, css] of parts.flatMap(Object.entries)) {
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(`${WHEN} {${css}}`);
-  customElements.whenDefined(name).then((component) => {
-    // Lit gives these sheets to every new element of the class; the ones already on the page get it directly.
-    component.elementStyles?.push(sheet);
-    const visit = (root) => root.querySelectorAll("*").forEach((el) => {
-      if (!el.shadowRoot) return;
-      if (el.localName === name && !el.shadowRoot.adoptedStyleSheets.includes(sheet)) {
-        el.shadowRoot.adoptedStyleSheets = [...el.shadowRoot.adoptedStyleSheets, sheet];
-      }
-      visit(el.shadowRoot);
-    });
-    visit(document);
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, shell, header, touch, pressing, motion, alarms, breathing];
+if (!window.mozokModule) {  // the module may be loaded twice
+  window.mozokModule = true;
+  const sheets = new Map();  // component: its style sheets
+  for (const [name, css] of parts.flatMap(Object.entries)) {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(`${WHEN} {${css}}`);
+    sheets.set(name, [...(sheets.get(name) ?? []), sheet]);
+  }
+  // Lit gives these sheets to every new element of the class; the ones made before get them directly.
+  const visit = (root, names) => root.querySelectorAll("*").forEach((el) => {
+    if (!el.shadowRoot) return;
+    if (names.has(el.localName)) {
+      const has = el.shadowRoot.adoptedStyleSheets;
+      const missing = names.get(el.localName).filter((sheet) => !has.includes(sheet));
+      if (missing.length) el.shadowRoot.adoptedStyleSheets = [...has, ...missing];
+    }
+    visit(el.shadowRoot, names);
   });
+  sheets.forEach((list, name) => customElements.whenDefined(name).then((component) => {
+    component.elementStyles?.push(...list);
+    visit(document, new Map([[name, list]]));
+  }));
+  // Home Assistant keeps pages it has left and shows them again. One made before this module was loaded is then out of
+  // reach above, so look again after every change of page.
+  let timers = [];
+  const again = () => {
+    timers.forEach(clearTimeout);
+    timers = [50, 600].map((wait) => setTimeout(visit, wait, document, sheets));
+  };
+  window.addEventListener("location-changed", again);
+  window.addEventListener("popstate", again);
 }
