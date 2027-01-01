@@ -1,10 +1,11 @@
-// Dialogs hang on <body>, where Home Assistant names Roboto directly.
+// Dialogs hang on <body>, where Home Assistant names Roboto directly. Settings and the profile give the header the colour
+// of the sidebar; the one of the theme is kept here under another name.
 const page = new CSSStyleSheet();
-page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); } }`);
+page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); --mozok-header-background: var(--app-header-background-color); } }`);
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, shell, touch, pressing, motion, alarms, breathing];
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, shell, header, touch, pressing, motion, alarms, breathing];
 for (const [name, css] of parts.flatMap(Object.entries)) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`${WHEN} {${css}}`);

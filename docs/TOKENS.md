@@ -64,8 +64,8 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
   so that one has to stay opaque.
 - **Date with time** fits into its card. Home Assistant 2026.12 lets it stick out by about 35 px in a 381 px
   wide card with the default theme too.
-- **Sliders**: the filled part is as round as the slider, its handle is a dot in the centre of the round end
-  (nearer to the end in the big sliders of dialogs, so that the filled part does not mislead).
+- **Sliders**: the filled part is as round as the slider, its handle is a dot in the centre of the round end,
+  so at zero a full circle remains. The dot stays under the finger: the module also corrects how the slider reads the pointer.
 - **Big switches**: the knob is quiet while off. **Players** without a cover look like other cards.
 - **Gauges**: a thinner scale, 8 instead of 12, with round ends. The end of a value without a needle is round too and reaches half a stroke further.
 - **Button card**: side margins for the name, two lines at most. **Row of buttons**: 40 px high, a circle when there is no name.
@@ -74,7 +74,11 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Activity**: rows are rounded and do not touch the edges of the card; the list ends under the date on top.
 - **Time fields**: the colon stands at the height of the digits, with and without labels.
 - **Menus** are lighter than what lies below them; the chosen row and the one under the pointer are rounded patches.
+  Rows of settings lists get such a patch under the pointer too, 4 px away from the edges of the card.
+- **Header**: part of the page, without a fill or a line. Dashboards scroll under it, there it turns into glass that
+  fades out; other pages get a soft line once they are scrolled. Search fields that stay in place work the same way.
 - **Sidebar**: a floating pane of glass, 8 px wider than the standard one; the current page is a round mark in the accent.
+  It has no blur of its own: partial repaints left stripes. It is denser than a card instead.
 - **Cards that do something** get brighter under the mouse and slightly smaller while pressed. Controls inside a card
   do not press the card.
 - **Movement**: switches end with a small swing, views and dialogs appear softly.

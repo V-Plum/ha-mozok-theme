@@ -94,21 +94,54 @@ const alerts = {
 
 // The filled part of a slider is as round as the slider itself, Home Assistant keeps it at 8 px. The handle is a dot in
 // the centre of that round end instead of a line: size and margins add up to the thickness, so at zero a circle remains.
-// In the big sliders of dialogs the dot sits nearer to the end: a full circle there would look like 40 % at zero.
+// The same goes for sliders which Home Assistant draws without a handle (fans, a light that is off): there nothing is
+// left at zero.
 const sliders = {
   "ha-control-slider": `
-    .slider .slider-track-bar { --slider-track-bar-border-radius: var(--control-slider-border-radius); }
     .container:has(.slider-track-bar) {
+      --mozok-dot: 1;
       --handle-size: min(0.4 * var(--control-slider-thickness), 24px);
-      --handle-margin: min((var(--control-slider-thickness) - var(--handle-size)) / 2, 18px);
+      --handle-margin: calc((var(--control-slider-thickness) - var(--handle-size)) / 2);
     }
-    .container .tooltip.show-handle { --slider-tooltip-offset: calc(0.5 * (2 * var(--handle-margin) + var(--handle-size))); }
+    .slider .slider-track-bar {
+      --slider-track-bar-border-radius: var(--control-slider-border-radius);
+      --slider-size: calc(100% - var(--control-slider-thickness));
+    }
+    @container style(--value: 0) {
+      .slider:dir(ltr) .slider-track-bar:not(.show-handle),
+      :host([vertical]) .slider .slider-track-bar:not(.show-handle) { opacity: 0; }
+    }
+    /* from right to left Home Assistant counts the other way round */
+    @container style(--value: 1) {
+      :host(:not([vertical])) .slider:dir(rtl) .slider-track-bar:not(.show-handle) { opacity: 0; }
+    }
+    .container:has(.slider-track-bar) .tooltip {
+      --slider-tooltip-range: calc(100% - var(--control-slider-thickness));
+      --slider-tooltip-offset: calc(0.5 * var(--control-slider-thickness));
+    }
     .slider .slider-track-bar::after {
       width: var(--handle-size) !important;
       height: var(--handle-size) !important;
     }
     .slider .slider-track-cursor { border-radius: var(--control-slider-border-radius); }`,
 };
+
+// The dot travels between the centres of the two round ends, but Home Assistant reads the pointer over the whole length:
+// near the ends the dot would stay behind the finger. This maps the pointer to the way the dot really has. It asks for
+// the styles above, not for the theme: without them (an old browser, another theme, a cursor) nothing may change.
+customElements.whenDefined("ha-control-slider").then(({ prototype }) => {
+  const original = prototype.percentageToValue;
+  if (!original || original.mozok) return;  // the module may be loaded twice
+  prototype.percentageToValue = function (share) {
+    const box = this.shadowRoot?.querySelector(".container");
+    const [length, thickness] = this.vertical ? [this.offsetHeight, this.offsetWidth] : [this.offsetWidth, this.offsetHeight];
+    if (!box || length <= thickness || getComputedStyle(box).getPropertyValue("--mozok-dot").trim() !== "1") {
+      return original.call(this, share);
+    }
+    return original.call(this, Math.min(1, Math.max(0, (share * length - thickness / 2) / (length - thickness))));
+  };
+  prototype.percentageToValue.mozok = true;
+});
 
 // "Off" is quiet: by default its knob is a solid light grey, brighter than most things that are on.
 const switches = {
@@ -232,6 +265,103 @@ const gauge = {
     .level + .level:has(+ .needle) { clip-path: inset(0 -5px -5px -5px) fill-box; }`,
 };
 
+// The header is part of the page, not a bar on it: no fill and no line while the page is at the top. Home Assistant fills
+// it with the colour of the sidebar on settings pages, which ends in a square corner next to the round pane.
+const LINE = `
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--divider-color) 48px calc(100% - 48px), transparent);
+      pointer-events: none;`;
+// These pages scroll below the header. Once something is cut off there, a soft line says so.
+const SUBPAGE = `
+    .toolbar { position: relative; background-color: transparent; }
+    @supports (animation-timeline: scroll()) and (timeline-scope: --mozok-page) {
+      :host { timeline-scope: --mozok-page; }
+      .toolbar, .toolbar-content { border-bottom-color: transparent; }
+      .content { scroll-timeline: --mozok-page block; }
+      .toolbar::after {${LINE}
+        opacity: 0;
+        animation: mozok-line linear both;
+        animation-timeline: --mozok-page;
+        animation-range: 0 16px;
+      }
+      @keyframes mozok-line { to { opacity: 1; } }
+    }`;
+const BAR = `
+    .top-app-bar { background-color: var(--mozok-bar-fill, transparent); }
+    .top-app-bar .row, .top-app-bar .sub-row { border-bottom-color: transparent; }
+    .top-app-bar.scrolled:not(.pane-header) { box-shadow: none; }
+    .top-app-bar:not(.pane-header)::after {${LINE}
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    .top-app-bar.scrolled:not(.pane-header)::after { opacity: 1; }`;
+// A search field that stays in place while the page scrolls under it: glass, but only once something is under it.
+const SEARCH = (bar, field = bar) => `
+    ${field} { background: transparent; border-bottom-color: transparent; }
+    ${bar}::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--mozok-header-background);
+      backdrop-filter: var(--app-header-backdrop-filter, blur(32px));
+      border-bottom: 1px solid var(--divider-color);
+      pointer-events: none;
+    }
+    @supports (animation-timeline: scroll()) {
+      ${bar}::before {
+        opacity: 0; /* also when the page is too short to scroll */
+        animation: mozok-glass linear both;
+        animation-timeline: scroll();
+        animation-range: 0 16px;
+      }
+      @keyframes mozok-glass { to { opacity: 1; } }
+    }`;
+const header = {
+  "ha-config-integrations-dashboard": SEARCH(".search"),
+  "ha-config-apps-available": SEARCH(".search", ".search ha-input-search"),
+  "ha-config-apps-installed": SEARCH(".search"),
+  "ha-config-logs": SEARCH(".toolbar"),
+  "hass-tabs-subpage-data-table": `
+    :host { --ha-panel-toolbar-background: transparent; }
+    .table-header { border-bottom-color: transparent; }`,
+  "ha-top-app-bar-fixed": BAR,
+  // the YAML editor has a colour of its own, with white text on it
+  "hui-editor": `
+    :host { --mozok-bar-fill: var(--app-header-edit-background-color, #455a64); }`,
+  "ha-two-pane-top-app-bar-fixed": `${BAR}
+    #title { border-inline-end-color: transparent; }
+    .scrolled .shadow-container { box-shadow: 0 1px 0 var(--divider-color); }`,
+  "hass-subpage": SUBPAGE,
+  "hass-tabs-subpage": SUBPAGE,
+  // Dashboards scroll under the header: there it turns into glass that fades out at its edges.
+  "hui-root": `
+    .header { background-color: transparent; backdrop-filter: none; }
+    .toolbar { border-bottom-color: transparent; }
+    :host([scrolled]) .header { box-shadow: none; }
+    div:not(.edit-mode) > .header::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 -20px;
+      z-index: -1;
+      background-color: var(--app-header-background-color);
+      backdrop-filter: var(--app-header-backdrop-filter, none);
+      mask: linear-gradient(#000 calc(100% - 28px), transparent), linear-gradient(var(--mozok-start, 90deg), transparent, #000 12px);
+      mask-composite: intersect;
+      opacity: 0;
+      transition: opacity 180ms ease;
+      pointer-events: none;
+    }
+    :host(:dir(rtl)) { --mozok-start: -90deg; }
+    div.narrow > .header::before { mask: linear-gradient(#000 calc(100% - 28px), transparent); }
+    /* a view with a background of its own, such as a photo, lies under the header from the start */
+    :host([scrolled]) div:not(.edit-mode) > .header::before,
+    div:not(.edit-mode):has(hui-view-background[style*="--view-background:"]) > .header::before { opacity: 1; }`,
+};
+
 // Menus and lists: lighter than what lies below them. The row under the pointer and the chosen one are rounded patches,
 // grey and soft accent, and the text stays easy to read.
 const MENU = `
@@ -240,6 +370,37 @@ const MENU = `
       --wa-color-neutral-fill-normal: color-mix(in srgb, var(--primary-text-color) 11%, transparent);
       --wa-border-radius-m: 16px;
       --wa-border-radius-s: 12px;`;
+// Rows of settings lists run from edge to edge. Only the highlight moves away from the edges: the text stays, and the
+// whole row still takes the click. The focus mark is a layer of its own, as the row itself cannot be smaller.
+const ROW = `
+    :host { --ha-list-item-focus-radius: var(--mozok-row-radius, 18px); }
+    ha-ripple { inset: var(--mozok-row-inset, 4px); border-radius: var(--mozok-row-radius, 18px); }
+    :host(:focus-visible) .base, :host([active]:not([disabled])) .base {
+      background-color: transparent;
+      outline-color: transparent;
+      animation: none;
+    }
+    :host(:focus-visible) .base::before, :host([active]:not([disabled])) .base::before {
+      content: "";
+      position: absolute;
+      inset: var(--mozok-row-inset, 4px);
+      border-radius: var(--mozok-row-radius, 18px);
+      background-color: var(--ha-list-item-focus-background);
+      z-index: -2;
+      pointer-events: none;
+    }
+    :host([active]:not([disabled])) .base::before {
+      background-color: var(--ha-list-item-active-background, var(--ha-list-item-focus-background));
+    }
+    :host(:focus-visible) .base::before {
+      outline: var(--ha-list-item-focus-width) solid var(--ha-color-focus);
+      outline-offset: var(--ha-list-item-focus-offset);
+    }
+    /* rows without padding at the sides: the text begins right at the edge */
+    @container style(--ha-row-item-padding-inline: 0) {
+      ha-ripple, :host .base::before { inset-inline: 0 !important; border-radius: 12px !important; }
+    }`;
+const ROW_BOX = `ha-list-item-button { --mozok-row-inset: 0px; --mozok-row-radius: var(--ha-border-radius-lg); }`;
 const menus = {
   "ha-dropdown": `
     :host {${MENU} }
@@ -254,6 +415,25 @@ const menus = {
     :host([selected]) #details, :host(.selected) #details { color: var(--primary-text-color); }
     #icon ::slotted(*) { color: var(--secondary-text-color); }
     :host([selected]) #icon ::slotted(*) { color: var(--primary-color); }`,
+  "ha-list-item-button": ROW,
+  // these two extend it, and every class has style sheets of its own
+  "ha-media-player-browse-list-item": ROW,
+  "ha-integration-list-item": `${ROW}
+    :host([card]) { --mozok-row-inset: 0px; --mozok-row-radius: var(--ha-border-radius-lg); }`,
+  // rows that are rounded boxes themselves
+  "ha-domain-integrations": `
+    :host([boxed]) ${ROW_BOX}`,
+  "ha-automation-add-items": ROW_BOX,
+  // the chosen row is filled from edge to edge, so the highlight is as well
+  "ha-automation-add-from-target": `
+    ha-list-item-button.selected { --mozok-row-inset: 0px; --mozok-row-radius: 0px; }`,
+  "ha-items-display-editor": `
+    ha-list-item-button.drag-selected { --mozok-row-inset: 0px; }`,
+  "ha-panel-todo": `
+    ha-list-item-button.selected { --mozok-row-inset: 0px; }`,
+  // the tabs above the list are pills like every other choice of one in several
+  "hui-map-overview": `${ROW_BOX}
+    .tabs, .tabs .pill, .tabs button { border-radius: var(--ha-border-radius-pill); }`,
   "ha-list-item-option": `
     :host([appearance="line"]) .base { border-radius: 12px; }
     :host([appearance="line"][selected]:not([disabled])) { color: var(--primary-text-color); }`,
@@ -359,15 +539,16 @@ const shell = {
   "ha-sidebar": `
     :host(:not([narrow])) {
       border-radius: 28px;
-      background: var(--ha-card-background);
-      backdrop-filter: var(--ha-card-backdrop-filter);
+      /* Denser than a card and without blur: the browser repaints only a part of the blur when a card next to it moves,
+         which leaves a stripe. Only a fixed background picture ever lies below. */
+      background: color-mix(in srgb, var(--card-background-color) 60%, var(--ha-card-background));
       box-shadow: var(--ha-card-box-shadow), inset 0 0 0 1px var(--divider-color);
     }
     /* the name stays level with the title of the page */
     :host(:not([narrow])) .menu { height: calc(var(--header-height) - 8px + var(--safe-area-inset-top, 0px)); }
     .menu { border-bottom-color: transparent; background-color: transparent; }
     ha-list-item-button, ha-list-item-button.selected::before { border-radius: var(--ha-border-radius-pill); }
-    ha-list-item-button { --ha-list-item-focus-radius: var(--ha-border-radius-pill); }
+    ha-list-item-button { --mozok-row-inset: 0px; --mozok-row-radius: var(--ha-border-radius-pill); }
     ha-list-item-button.selected { box-shadow: 0 6px 18px color-mix(in srgb, var(--primary-color) 28%, transparent); }
     ha-list-item-button.selected::before { background-color: var(--primary-color); opacity: 1; }
     ha-list-item-button.selected::part(headline),
@@ -424,13 +605,14 @@ on(["pointerdown"], (e) => press(e.button === 0 ? liveCard(e) : null));
 on(["pointerup", "pointercancel", "dragstart", "blur"], () => press(null));
 document.documentElement.addEventListener("pointerleave", () => hover(null));
 
-// Dialogs hang on <body>, where Home Assistant names Roboto directly.
+// Dialogs hang on <body>, where Home Assistant names Roboto directly. Settings and the profile give the header the colour
+// of the sidebar; the one of the theme is kept here under another name.
 const page = new CSSStyleSheet();
-page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); } }`);
+page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); --mozok-header-background: var(--app-header-background-color); } }`);
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, shell, touch, pressing, motion, alarms, breathing];
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, shell, header, touch, pressing, motion, alarms, breathing];
 for (const [name, css] of parts.flatMap(Object.entries)) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`${WHEN} {${css}}`);

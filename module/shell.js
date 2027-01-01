@@ -10,15 +10,16 @@ const shell = {
   "ha-sidebar": `
     :host(:not([narrow])) {
       border-radius: 28px;
-      background: var(--ha-card-background);
-      backdrop-filter: var(--ha-card-backdrop-filter);
+      /* Denser than a card and without blur: the browser repaints only a part of the blur when a card next to it moves,
+         which leaves a stripe. Only a fixed background picture ever lies below. */
+      background: color-mix(in srgb, var(--card-background-color) 60%, var(--ha-card-background));
       box-shadow: var(--ha-card-box-shadow), inset 0 0 0 1px var(--divider-color);
     }
     /* the name stays level with the title of the page */
     :host(:not([narrow])) .menu { height: calc(var(--header-height) - 8px + var(--safe-area-inset-top, 0px)); }
     .menu { border-bottom-color: transparent; background-color: transparent; }
     ha-list-item-button, ha-list-item-button.selected::before { border-radius: var(--ha-border-radius-pill); }
-    ha-list-item-button { --ha-list-item-focus-radius: var(--ha-border-radius-pill); }
+    ha-list-item-button { --mozok-row-inset: 0px; --mozok-row-radius: var(--ha-border-radius-pill); }
     ha-list-item-button.selected { box-shadow: 0 6px 18px color-mix(in srgb, var(--primary-color) 28%, transparent); }
     ha-list-item-button.selected::before { background-color: var(--primary-color); opacity: 1; }
     ha-list-item-button.selected::part(headline),
