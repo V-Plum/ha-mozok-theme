@@ -1,0 +1,28 @@
+# Draws the theme of the main branch and the one of the pull request on the public demo and shows what differs.
+name: Visual changes
+on:
+  pull_request:
+    paths: [themes/**, www/mozok-theme.js, scripts/preview.py, scripts/compare.py, .github/workflows/visual.yml]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: old
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install pillow==13.0.0 pyyaml==6.0.5 websockets==17.4
+      - run: python scripts/compare.py old pictures --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: changed-pages
+          path: pictures/changed-*.png
+          if-no-files-found: ignore
+          retention-days: 14

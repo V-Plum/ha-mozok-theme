@@ -1,6 +1,6 @@
 """Screenshots of the theme on the public Home Assistant demo. Needs Chrome, PyYAML and websockets.
 
-python scripts/preview.py <output folder> [--theme "Mozok Solid"] [--only light dark-dialog]
+python scripts/preview.py <output folder> [--theme "Mozok Solid"] [--only light dark-dialog] [--tree <other checkout>]
 
 The theme is put into the demo page inside a throw-away browser profile; nothing is sent anywhere
 and no real Home Assistant is touched.
@@ -8,6 +8,7 @@ and no real Home Assistant is touched.
 import argparse
 import asyncio
 import base64
+import contextlib
 import json
 import os
 import shutil
@@ -20,8 +21,7 @@ from pathlib import Path
 import websockets
 import yaml
 
-MODULE = Path(__file__).resolve().parent.parent / "www" / "mozok-theme.js"
-THEME = Path(__file__).resolve().parent.parent / "themes" / "mozok.yaml"
+ROOT = Path(__file__).resolve().parent.parent
 SHOTS = {  # name: (page, dark, width, height)
     "dark": ("#/lovelace/0", True, 1300, 900),
     "dark-dialog": ("#/lovelace/0", True, 1300, 900),
@@ -59,6 +59,9 @@ APPLY = """(async () => {
 })()"""
 
 EXTRA = {  # what to do on the page before the picture
+    # charts take their colours when they are made: leave the page and come back
+    "dark-energy": """(async () => { location.hash = '#/lovelace/0'; await new Promise(r => setTimeout(r, 1500));
+      location.hash = '#/energy'; await new Promise(r => setTimeout(r, 4000)); })()""",
     "dark-scrolled": "window.scrollTo(0, 430)",
 }
 
@@ -238,6 +241,20 @@ LIST = """(async () => {
 EXTRA["dark-list"] = EXTRA["light-list"] = LIST
 EXTRA["dark-alerts"] = EXTRA["light-alerts"] = ALERTS
 AT_ONCE = 4  # browsers
+# The same picture every time: the demo makes up its history at random and around the present moment.
+SAME = """(() => {
+  let seed = 7; Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const Real = Date, shift = Real.UTC(2027, 0, 1, 12) - Real.now();
+  Date = class extends Real { constructor(...a) { a.length ? super(...a) : super(Real.now() + shift); } static now() { return Real.now() + shift; } };
+})()"""
+# Movement comes to its end, and what never ends stands at its beginning. Alerts stop at their peak by themselves.
+STILL = """(() => {
+  const deep = (root) => root.querySelectorAll('*').forEach(e => {
+    for (const a of e.getAnimations({subtree: true})) if (a.playState === 'running') {  // with ::before and ::after
+      if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = 0; } else a.finish(); }
+    if (e.shadowRoot) deep(e.shadowRoot); });
+  deep(document);
+})()"""
 
 
 def chrome() -> str:
@@ -248,11 +265,14 @@ def chrome() -> str:
     return found or sys.exit("Chrome not found")
 
 
-async def shoot(name: str, out: Path, themes: dict, variant: str, module: bool) -> None:
+@contextlib.asynccontextmanager
+async def opened(name: str, themes: dict, variant: str, module: str, size: tuple[int, int] | None = None):
+    """A page of the demo in the theme. Gives call() for the DevTools protocol and js()."""
     page, dark, width, height = SHOTS[name]
+    width, height = size or (width, height)
     # One browser per picture: Chrome does not draw tabs that are in the background.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-        proc = subprocess.Popen([chrome(), "--headless=new", "--remote-debugging-port=0", "--no-first-run",
+        proc = subprocess.Popen([chrome(), "--headless=new", "--remote-debugging-port=0", "--no-first-run", "--accept-lang=en-US",
                                  f"--user-data-dir={profile}", "about:blank"], stderr=subprocess.DEVNULL)
         try:
             port_file = Path(profile, "DevToolsActivePort")
@@ -285,6 +305,8 @@ async def shoot(name: str, out: Path, themes: dict, variant: str, module: bool) 
                            deviceScaleFactor=1, mobile=width < 600)
                 # the same pictures on every computer, also where the system asks for less motion
                 await call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "no-preference"}])
+                await call("Page.enable")
+                await call("Page.addScriptToEvaluateOnNewDocument", source=SAME)
                 await call("Page.navigate", url="https://demo.home-assistant.io/" + page)
                 for _ in range(40):
                     if await js("!!document.querySelector('ha-demo')?.hass?.themes"):
@@ -294,16 +316,9 @@ async def shoot(name: str, out: Path, themes: dict, variant: str, module: bool) 
                 if not await js(APPLY % (json.dumps(dark), json.dumps(themes), variant, variant)):
                     raise RuntimeError(f"{name}: the theme was not applied")
                 if module:
-                    await js(MODULE.read_text("utf-8") + "\n;0")
+                    await js(module + "\n;0")
                     await asyncio.sleep(1)
-                if name in EXTRA:
-                    result = await js(EXTRA[name])
-                    if result is not None:
-                        print(name, "sticks out of the cards by, px:", result)
-                    await asyncio.sleep(2)
-                shot = await call("Page.captureScreenshot", format="png")
-                (out / f"{name}.png").write_bytes(base64.b64decode(shot["data"]))
-                print(out / f"{name}.png")
+                yield call, js
                 await ws.send(json.dumps({"id": 0, "method": "Browser.close"}))
         finally:
             try:
@@ -312,20 +327,36 @@ async def shoot(name: str, out: Path, themes: dict, variant: str, module: bool) 
                 proc.kill()
 
 
+async def shoot(name: str, out: Path, themes: dict, variant: str, module: str) -> None:
+    async with opened(name, themes, variant, module) as (call, js):
+        if name in EXTRA:
+            result = await js(EXTRA[name])
+            if result is not None:
+                print(name, "sticks out of the cards by, px:", result)
+            await asyncio.sleep(2)
+        await js(STILL)
+        await asyncio.sleep(0.3)
+        shot = await call("Page.captureScreenshot", format="png")
+        (out / f"{name}.png").write_bytes(base64.b64decode(shot["data"]))
+        print(out / f"{name}.png")
+
+
 async def main() -> None:
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("out", type=Path)
     args.add_argument("--theme", default="Mozok")
     args.add_argument("--no-module", action="store_true", help="the theme file alone")
     args.add_argument("--only", nargs="+", choices=SHOTS, default=list(SHOTS))
+    args.add_argument("--tree", type=Path, default=ROOT, help="take the theme and the module from this checkout")
     a = args.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    themes = yaml.safe_load(THEME.read_text("utf-8"))
+    themes = yaml.safe_load((a.tree / "themes" / "mozok.yaml").read_text("utf-8"))
+    module = "" if a.no_module else (a.tree / "www" / "mozok-theme.js").read_text("utf-8")
     gate = asyncio.Semaphore(AT_ONCE)
 
     async def one(name):
         async with gate:
-            await shoot(name, a.out, themes, a.theme, not a.no_module)
+            await shoot(name, a.out, themes, a.theme, module)
 
     await asyncio.gather(*map(one, a.only))
 

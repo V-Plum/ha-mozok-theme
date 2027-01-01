@@ -1,0 +1,30 @@
+# A tag like v1.2.3 becomes a release: checks first, then the notes from CHANGELOG.md and the files of the module.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: python scripts/build.py --check
+      - run: node --test tests/*.test.mjs
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          awk -v v="## ${TAG#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has nothing about $TAG"; exit 1; }
+          pre=""; case "$TAG" in *-*) pre="--prerelease";; esac
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md $pre \
+            themes/mozok.yaml www/mozok-theme.js www/mozok-theme-loader.js
