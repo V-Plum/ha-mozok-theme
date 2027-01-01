@@ -80,6 +80,10 @@ const fields = {
     /* The colon belongs to the digits. Only the field knows how high they stand, so it draws the colon. */
     .time-separator { font-size: 0; }
     ha-input:has(+ .time-separator) { --mozok-colon: ":"; }`,
+  // the lines between the numbers, the buttons and the code
+  "ha-code-editor": `
+    :host(.hasToolbar:not(.error-state)) .cm-editor:not(.cm-focused) .cm-content { border-top-color: var(--divider-color); }
+    :host(:not(.error-state)) .cm-editor:not(.cm-focused) .cm-gutters { border-right-color: var(--divider-color) !important; }`,
   "ha-labels-picker": `
     ha-chip-set {
       border: none;

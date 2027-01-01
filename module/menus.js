@@ -62,9 +62,6 @@ const menus = {
   "ha-domain-integrations": `
     :host([boxed]) ${ROW_BOX}`,
   "ha-automation-add-items": ROW_BOX,
-  // the chosen row is filled from edge to edge, so the highlight is as well
-  "ha-automation-add-from-target": `
-    ha-list-item-button.selected { --mozok-row-inset: 0px; --mozok-row-radius: 0px; }`,
   "ha-items-display-editor": `
     ha-list-item-button.drag-selected { --mozok-row-inset: 0px; }`,
   "ha-panel-todo": `
