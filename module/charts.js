@@ -1,0 +1,97 @@
+// Charts are drawn on a canvas, out of reach for styles: their options are changed on the way to ECharts instead.
+// Like in Mozok: quiet labels, only level lines, a soft fill under a single line, solid bars, a dot under the pointer.
+const fade = (colour) => ({ type: "linear", x: 0, y: 0, x2: 0, y2: 1,
+  colorStops: [{ offset: 0, color: `${colour}57` }, { offset: 1, color: `${colour}00` }] });
+const solid = (colour) => (/^#[0-9a-f]{6}7f$/i.test(colour) ? `${colour.slice(0, 7)}D0` : colour);  // half transparent in HA
+
+const calmAxes = (theme, read) => {
+  const label = { color: read("--secondary-text-color"), fontSize: 11 };
+  for (const name of ["categoryAxis", "valueAxis", "logAxis", "timeAxis"]) {
+    const axis = theme[name];
+    axis.axisLabel = { ...axis.axisLabel, ...label };
+    axis.nameTextStyle = { ...axis.nameTextStyle, ...label };
+    axis.axisLine = { show: false };
+    axis.axisTick = { show: false };
+  }
+  theme.timeAxis.splitLine.lineStyle = { color: "transparent" };
+  theme.textStyle.fontFamily = read("--ha-font-family-body");
+  const pointer = { color: read("--secondary-text-color"), type: "dashed", width: 1, opacity: 0.6 };
+  theme.timeAxis.axisPointer = { lineStyle: pointer };
+  theme.tooltip.axisPointer = { lineStyle: pointer, crossStyle: pointer };
+  theme.tooltip.borderWidth = 1;
+  theme.tooltip.padding = [8, 12];
+  theme.tooltip.backgroundColor = read("--mozok-menu-background");
+  theme.tooltip.extraCssText += `border-radius:${read("--ha-border-radius-md")};box-shadow:${read("--dialog-box-shadow")};`;
+  return theme;
+};
+
+const asLine = (series, alone, read) => {
+  const colour = series.color;
+  const thin = (series.lineStyle?.width ?? 1.5) === 1.5;  // 0 is an area without a line
+  return {
+    ...series,
+    lineStyle: { ...series.lineStyle, ...(thin && { width: alone ? 2 : 1.5 }), cap: "round", join: "round" },
+    areaStyle: series.areaStyle ?? (alone && !series.stack && !series.lineStyle?.type && /^#[0-9a-f]{6}/i.test(colour) ? { color: fade(colour.slice(0, 7)) } : undefined),
+    // shown for the point under the pointer only; among several lines it would catch the pointer and raise its line
+    ...(alone && series.symbol === "circle" && !series.showSymbol && thin && {
+      symbolSize: 9,
+      itemStyle: { ...series.itemStyle, borderColor: read("--card-background-color"), borderWidth: 2 },
+    }),
+  };
+};
+const asBar = (series, lit) => {
+  const style = (item) => ({ ...item, ...(item.color && { color: solid(item.color) }), borderWidth: 0 });
+  return {
+    ...series,
+    color: solid(series.color),
+    itemStyle: style(series.itemStyle ?? {}),
+    data: series.data?.map((item) => (item?.itemStyle ? { ...item, itemStyle: style(item.itemStyle) } : item)),
+    ...(lit && { emphasis: { ...series.emphasis, itemStyle: { shadowBlur: 10, shadowColor: series.color?.slice?.(0, 7) } } }),
+  };
+};
+// The timeline of states: round pieces with a gap between them.
+const asStrip = (series, read) => ({
+  ...series,
+  renderItem: (...args) => {
+    const drawn = series.renderItem(...args);
+    const piece = drawn?.type === "group" ? drawn.children[0] : drawn;
+    if (piece?.type === "rect") {
+      const width = piece.shape.width > 6 ? piece.shape.width - 2 : piece.shape.width;
+      const text = drawn.children?.[1];
+      if (text) text.style = { ...text.style, x: text.style.x + 4, fontFamily: read("--ha-font-family-body") };
+      piece.shape = { ...piece.shape, width, r: Math.min(5, width / 2) };
+    }
+    return drawn;
+  },
+});
+
+customElements.whenDefined("ha-chart-base").then(({ prototype }) => {
+  const { _createTheme: theme, _getSeries: list } = prototype;
+  if (!theme || !list || theme.mozok) return;  // another version of Home Assistant, or the module is loaded twice
+  const reader = (style) => (name) => style.getPropertyValue(name).trim();
+  prototype._createTheme = function (style) {
+    const made = theme.call(this, style);
+    const read = reader(style);
+    try { return read("--mozok-module") === "1" ? calmAxes(made, read) : made; } catch { return made; }
+  };
+  prototype._createTheme.mozok = true;
+  prototype._getSeries = function () {
+    const made = list.call(this);
+    const read = reader(getComputedStyle(this));
+    if (read("--mozok-module") !== "1" || !Array.isArray(made)) return made;
+    // the band between minimum and maximum belongs to its line
+    const alone = made.filter((s) => s.type === "line" && !s.stack?.startsWith("band-")).length === 1;
+    const lit = read("--mozok-halo") === "1" && read("--mozok-trial") === "1";
+    try {
+      return made.map((s) => (s.type === "line" ? asLine(s, alone, read) : s.type === "bar" ? asBar(s, lit)
+        : s.type === "custom" && s.renderItem ? asStrip(s, read) : s));
+    } catch { return made; }
+  };
+});
+
+// Small graphs in tiles are drawings, here styles are enough: the fill fades out downwards.
+const graphs = {
+  "hui-graph-base": `
+    .line { opacity: 1; }
+    .fill { opacity: 0.3; mask-image: linear-gradient(#000, transparent); }`,
+};

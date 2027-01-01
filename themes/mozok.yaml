@@ -135,6 +135,15 @@ Mozok:
       graph-color-1: "#257de0"
       graph-color-2: "#f47230"
       graph-color-3: "#00b894"
+      # Energy: the same colours for sources, and as calm ones for the rest
+      energy-grid-consumption-color: "#257de0"
+      energy-grid-return-color: "#8160b5"
+      energy-solar-color: "#cb7f00"
+      energy-battery-out-color: "#00b894"
+      energy-battery-in-color: "#af4d80"
+      energy-non-fossil-color: "#2a9754"
+      energy-gas-color: "#f47230"
+      energy-water-color: "#008399"
       # Solid state buttons
       ha-color-fill-danger-loud-resting: "#d73240"
       ha-color-fill-danger-loud-active: "#d73240"
@@ -288,6 +297,15 @@ Mozok:
       graph-color-1: "#338ced"
       graph-color-2: "#e76624"
       graph-color-3: "#00a888"
+      # Energy: the same colours for sources, and as calm ones for the rest
+      energy-grid-consumption-color: "#338ced"
+      energy-grid-return-color: "#ab8be3"
+      energy-solar-color: "#f2af48"
+      energy-battery-out-color: "#00a888"
+      energy-battery-in-color: "#de77ab"
+      energy-non-fossil-color: "#62d286"
+      energy-gas-color: "#e76624"
+      energy-water-color: "#46aec5"
       # Solid state buttons
       ha-color-fill-danger-loud-resting: "#ff6367"
       ha-color-fill-danger-loud-active: "#ff6367"
@@ -493,6 +511,15 @@ Mozok Solid:
       graph-color-1: "#257de0"
       graph-color-2: "#f47230"
       graph-color-3: "#00b894"
+      # Energy: the same colours for sources, and as calm ones for the rest
+      energy-grid-consumption-color: "#257de0"
+      energy-grid-return-color: "#8160b5"
+      energy-solar-color: "#cb7f00"
+      energy-battery-out-color: "#00b894"
+      energy-battery-in-color: "#af4d80"
+      energy-non-fossil-color: "#2a9754"
+      energy-gas-color: "#f47230"
+      energy-water-color: "#008399"
       # Solid state buttons
       ha-color-fill-danger-loud-resting: "#d73240"
       ha-color-fill-danger-loud-active: "#d73240"
@@ -646,6 +673,15 @@ Mozok Solid:
       graph-color-1: "#338ced"
       graph-color-2: "#e76624"
       graph-color-3: "#00a888"
+      # Energy: the same colours for sources, and as calm ones for the rest
+      energy-grid-consumption-color: "#338ced"
+      energy-grid-return-color: "#ab8be3"
+      energy-solar-color: "#f2af48"
+      energy-battery-out-color: "#00a888"
+      energy-battery-in-color: "#de77ab"
+      energy-non-fossil-color: "#62d286"
+      energy-gas-color: "#e76624"
+      energy-water-color: "#46aec5"
       # Solid state buttons
       ha-color-fill-danger-loud-resting: "#ff6367"
       ha-color-fill-danger-loud-active: "#ff6367"
