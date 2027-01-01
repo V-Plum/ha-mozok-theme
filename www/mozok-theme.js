@@ -14,7 +14,7 @@ const moving = (styles) => Object.fromEntries(Object.entries(styles).map(
 const ALARM = `ha-card:has(ha-tile-icon:is([data-domain="alarm_control_panel"][data-state="triggered"], [data-domain="lock"][data-state="jammed"]))`;
 // light of the theme: see glow.js
 const glowing = (styles) => Object.fromEntries(Object.entries(styles).map(
-  ([name, css]) => [name, `@container style(--mozok-halo: 1) and style(--mozok-trial: 1) {${css}}`]));
+  ([name, css]) => [name, `@container style(--mozok-halo: 1) {${css}}`]));
 const halo = (colour, share) => `color-mix(in srgb, ${colour} ${share}, transparent)`;
 // an attribute that one element at a time has
 function mark(name) {
@@ -145,7 +145,7 @@ customElements.whenDefined("ha-chart-base").then(({ prototype }) => {
     if (read("--mozok-module") !== "1" || !Array.isArray(made)) return made;
     // the band between minimum and maximum belongs to its line
     const alone = made.filter((s) => s.type === "line" && !s.stack?.startsWith("band-")).length === 1;
-    const lit = read("--mozok-halo") === "1" && read("--mozok-trial") === "1";
+    const lit = read("--mozok-halo") === "1";
     try {
       return made.map((s) => (s.type === "line" ? asLine(s, alone, read) : s.type === "bar" ? asBar(s, lit)
         : s.type === "custom" && s.renderItem ? asStrip(s, read) : s));
@@ -681,14 +681,6 @@ after("ha-gauge", (gauge) => {
   });
 });
 
-// On trial: the glow shows on the page "theme-test" only, until it has proved smooth on a phone.
-const trial = new CSSStyleSheet();
-trial.replaceSync("html[data-mozok-trial] { --mozok-trial: 1; }");
-const tryOut = () => document.documentElement.toggleAttribute("data-mozok-trial", location.pathname.endsWith("/theme-test"));
-window.addEventListener("location-changed", tryOut);
-window.addEventListener("popstate", tryOut);
-tryOut();
-
 // The header is part of the page, not a bar on it: no fill and no line while the page is at the top. Home Assistant fills
 // it with the colour of the sidebar on settings pages, which ends in a square corner next to the round pane.
 const LINE = `
@@ -847,7 +839,7 @@ document.documentElement.addEventListener("pointerleave", () => markEdge(null));
 // The theme shows how the home lives: the light behind the glass follows the sun, a reading that has just changed lights
 // up, fans turn, heating and cooling can be seen.
 const root = document.documentElement;
-const lit = () => ["--mozok-halo", "--mozok-trial"].every((n) => getComputedStyle(root).getPropertyValue(n).trim() === "1");
+const lit = () => getComputedStyle(root).getPropertyValue("--mozok-halo").trim() === "1";
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Both spots keep their lightness and strength, only the hue moves; an alarm is more saturated. The contrast of
@@ -1239,7 +1231,7 @@ document.documentElement.addEventListener("pointerleave", () => hover(null));
 // of the sidebar; the one of the theme is kept here under another name.
 const page = new CSSStyleSheet();
 page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); --mozok-header-background: var(--app-header-background-color); } }`);
-document.adoptedStyleSheets = [...document.adoptedStyleSheets, page, trial];
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
 const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs, energy, energyGlow, answering, devices, devicesMotion, opening];

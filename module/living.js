@@ -1,7 +1,7 @@
 // The theme shows how the home lives: the light behind the glass follows the sun, a reading that has just changed lights
 // up, fans turn, heating and cooling can be seen.
 const root = document.documentElement;
-const lit = () => ["--mozok-halo", "--mozok-trial"].every((n) => getComputedStyle(root).getPropertyValue(n).trim() === "1");
+const lit = () => getComputedStyle(root).getPropertyValue("--mozok-halo").trim() === "1";
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Both spots keep their lightness and strength, only the hue moves; an alarm is more saturated. The contrast of

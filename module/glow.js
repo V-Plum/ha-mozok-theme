@@ -94,11 +94,3 @@ after("ha-gauge", (gauge) => {
     path.style.setProperty("--mozok-level", path.getAttribute("stroke"));
   });
 });
-
-// On trial: the glow shows on the page "theme-test" only, until it has proved smooth on a phone.
-const trial = new CSSStyleSheet();
-trial.replaceSync("html[data-mozok-trial] { --mozok-trial: 1; }");
-const tryOut = () => document.documentElement.toggleAttribute("data-mozok-trial", location.pathname.endsWith("/theme-test"));
-window.addEventListener("location-changed", tryOut);
-window.addEventListener("popstate", tryOut);
-tryOut();

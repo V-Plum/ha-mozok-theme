@@ -85,7 +85,7 @@ customElements.whenDefined("ha-chart-base").then(({ prototype }) => {
     if (read("--mozok-module") !== "1" || !Array.isArray(made)) return made;
     // the band between minimum and maximum belongs to its line
     const alone = made.filter((s) => s.type === "line" && !s.stack?.startsWith("band-")).length === 1;
-    const lit = read("--mozok-halo") === "1" && read("--mozok-trial") === "1";
+    const lit = read("--mozok-halo") === "1";
     try {
       return made.map((s) => (s.type === "line" ? asLine(s, alone, read) : s.type === "bar" ? asBar(s, lit)
         : s.type === "custom" && s.renderItem ? asStrip(s, read) : s));
