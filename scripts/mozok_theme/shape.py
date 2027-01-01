@@ -7,6 +7,7 @@ SHAPE = {
         "ha-dialog-border-radius": "28px",
         "ha-bottom-sheet-border-radius": "28px",
         "ha-card-features-border-radius": "var(--ha-border-radius-pill)",
+        "ha-bar-border-radius": "var(--ha-border-radius-pill)",
         "ha-border-radius-md": "12px",
         "ha-border-radius-lg": "14px",
         "ha-border-radius-xl": "18px",
