@@ -2,7 +2,11 @@
 // Like in Mozok: quiet labels, only level lines, a soft fill under a single line, solid bars, a dot under the pointer.
 const fade = (colour) => ({ type: "linear", x: 0, y: 0, x2: 0, y2: 1,
   colorStops: [{ offset: 0, color: `${colour}57` }, { offset: 1, color: `${colour}00` }] });
-const solid = (colour) => (/^#[0-9a-f]{6}7f$/i.test(colour) ? `${colour.slice(0, 7)}D0` : colour);  // half transparent in HA
+// Bars of Home Assistant are pale and rely on their outline. Without it they need more strength: the main ones, and
+// less of it the earlier period (32) and the outer ones of minimum, mean and maximum (3F).
+const STRONGER = { "7f": "D0", "3f": "70", 32: "68" };
+const solid = (colour) => (/^#[0-9a-f]{8}$/i.test(colour)
+  ? colour.slice(0, 7) + (STRONGER[colour.slice(7).toLowerCase()] ?? colour.slice(7)) : colour);
 
 const calmAxes = (theme, read) => {
   const label = { color: read("--secondary-text-color"), fontSize: 11 };
@@ -31,7 +35,7 @@ const asLine = (series, alone, read) => {
   return {
     ...series,
     lineStyle: { ...series.lineStyle, ...(thin && { width: alone ? 2 : 1.5 }), cap: "round", join: "round" },
-    areaStyle: series.areaStyle ?? (alone && !series.stack && !series.lineStyle?.type && /^#[0-9a-f]{6}/i.test(colour) ? { color: fade(colour.slice(0, 7)) } : undefined),
+    areaStyle: series.areaStyle ?? (alone && !series.stack && !series.lineStyle?.type && /^#[0-9a-f]{6}/i.test(colour) ? { color: fade(colour.slice(0, 7)), origin: "start" } : undefined),
     // shown for the point under the pointer only; among several lines it would catch the pointer and raise its line
     ...(alone && series.symbol === "circle" && !series.showSymbol && thin && {
       symbolSize: 9,
@@ -89,9 +93,12 @@ customElements.whenDefined("ha-chart-base").then(({ prototype }) => {
   };
 });
 
-// Small graphs in tiles are drawings, here styles are enough: the fill fades out downwards.
 const graphs = {
+  // marks in the legend are as pale as the bars were: their own shape once more, in the full colour
+  "ha-chart-base": `
+    .legend-toggle ha-svg-icon { filter: drop-shadow(0 0 0 rgb(from currentcolor r g b)); }`,
+  // small graphs in tiles are drawings, here styles are enough: the fill fades out downwards
   "hui-graph-base": `
     .line { opacity: 1; }
-    .fill { opacity: 0.3; mask-image: linear-gradient(#000, transparent); }`,
+    .fill { opacity: 0.25; mask-image: linear-gradient(#000, transparent); }`,
 };
