@@ -443,7 +443,8 @@ const menus = {
     ha-list-item-button.selected { --mozok-row-inset: 0px; }`,
   // Home Assistant fills these rows under the pointer as well
   "ha-target-picker-item-row": `
-    .replaceable:hover { background-color: transparent; }`,
+    .replaceable:hover { background-color: transparent; }
+    .error.replaceable:hover { background-color: var(--ha-color-fill-warning-quiet-resting); }`,
   // the header of a group that can be folded, after a click on it
   "ha-expansion-panel": `
     .top.focused { position: relative; isolation: isolate; background: none; }
@@ -455,6 +456,10 @@ const menus = {
       border-radius: 18px;
       background: var(--input-fill-color);
       pointer-events: none;
+    }
+    /* headers without padding at the sides */
+    @container style(--expansion-panel-summary-padding: 0) or style(--expansion-panel-summary-padding: 0px) {
+      .top.focused::before { inset: 4px 0; border-radius: 12px; }
     }`,
   // the tabs above the list are pills like every other choice of one in several
   "hui-map-overview": `${ROW_BOX}
