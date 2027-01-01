@@ -12,7 +12,7 @@ def glow_colours(t: dict) -> tuple[tuple[str, float], tuple[str, float]]:
 
 
 def _glow(t: dict) -> str:
-    accent, second = (rgba(*c) for c in glow_colours(t))
+    accent, second = (f"var(--mozok-sky-now-{i}, var(--mozok-sky-{i}))" for i in (1, 2))  # the module sets "now"
     # "fixed" on every layer: panes inside a page repeat this background and must continue the same picture
     return (f"radial-gradient(52vw 46vh at 88% 4%, {accent}, transparent 70%) fixed, "
             f"radial-gradient(44vw 50vh at 30% 108%, {second}, transparent 70%) fixed, {t['base']} fixed")
@@ -42,5 +42,6 @@ def surfaces(t: dict, glass: bool) -> dict[str, dict[str, str]]:
             "dialog-box-shadow": f"{edge}, {t['shadow_l']}",
             # for the module: light around what is on, measured or alarming
             "mozok-halo": "1" if glass else "0",
+            **{f"mozok-sky-{i}": rgba(*c) for i, c in enumerate(glow_colours(t), 1)},
         },
     }

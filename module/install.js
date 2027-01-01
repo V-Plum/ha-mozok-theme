@@ -2,10 +2,10 @@
 // of the sidebar; the one of the theme is kept here under another name.
 const page = new CSSStyleSheet();
 page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); --mozok-header-background: var(--app-header-background-color); } }`);
-document.adoptedStyleSheets = [...document.adoptedStyleSheets, page, trial];
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs, energy, energyGlow];
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs, energy, energyGlow, answering, devices, devicesMotion, opening];
 if (!window.mozokModule) {  // the module may be loaded twice
   window.mozokModule = true;
   const sheets = new Map();  // component: its style sheets

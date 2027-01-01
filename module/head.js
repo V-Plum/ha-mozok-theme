@@ -13,5 +13,16 @@ const moving = (styles) => Object.fromEntries(Object.entries(styles).map(
 const ALARM = `ha-card:has(ha-tile-icon:is([data-domain="alarm_control_panel"][data-state="triggered"], [data-domain="lock"][data-state="jammed"]))`;
 // light of the theme: see glow.js
 const glowing = (styles) => Object.fromEntries(Object.entries(styles).map(
-  ([name, css]) => [name, `@container style(--mozok-halo: 1) and style(--mozok-trial: 1) {${css}}`]));
+  ([name, css]) => [name, `@container style(--mozok-halo: 1) {${css}}`]));
 const halo = (colour, share) => `color-mix(in srgb, ${colour} ${share}, transparent)`;
+// an attribute that one element at a time has
+function mark(name) {
+  let current = null;
+  return (card) => {
+    if (card === current) return;
+    current?.removeAttribute(name);
+    card?.setAttribute(name, "");
+    current = card;
+  };
+}
+const on = (names, listener) => names.forEach((n) => window.addEventListener(n, listener, { capture: true, passive: true }));

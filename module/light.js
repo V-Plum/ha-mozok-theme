@@ -1,0 +1,51 @@
+// Light that answers: it spreads from the finger over the glass, and the edge of a card catches it near the mouse.
+const answering = glowing({
+  "ha-ripple": `
+    .press {
+      background: radial-gradient(closest-side,
+        var(--ha-ripple-pressed-color, var(--ha-ripple-color, var(--primary-color))) 30%, transparent 100%);
+      transition-duration: 500ms, 650ms;
+    }
+    .pressed .press { opacity: max(0.24, var(--ha-ripple-pressed-opacity, 0.24)); transition-duration: 105ms, 650ms; }`,
+  "ha-card": `
+    @media (hover: hover) {
+      :host([data-mozok-edge])::after {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--ha-card-border-width, 1px));
+        padding: 1.5px;
+        border-radius: inherit;
+        --mozok-x: inherit;
+        --mozok-y: inherit;
+        background: radial-gradient(circle 170px at var(--mozok-x) var(--mozok-y), ${halo("var(--primary-color)", "90%")}, transparent);
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        animation: mozok-edge 250ms;
+        pointer-events: none;
+      }
+      @keyframes mozok-edge { from { opacity: 0; } }
+    }`,
+});
+
+// Registered as not inherited: a move of the mouse then concerns the card alone and not everything inside it.
+for (const name of ["--mozok-x", "--mozok-y"]) {
+  try { CSS.registerProperty({ name, syntax: "<length>", inherits: false, initialValue: "0px" }); } catch { /* done before */ }
+}
+const markEdge = mark("data-mozok-edge");
+let edgeFrame = 0, edged = null, free = false;
+on(["pointermove"], (e) => {
+  if (e.pointerType !== "mouse" || edgeFrame || !alive) return;
+  const card = e.composedPath().find((el) => el.localName === "ha-card") ?? null;
+  edgeFrame = requestAnimationFrame(() => {
+    edgeFrame = 0;
+    if (card !== edged) {  // alarms and error cards already use this box for their own light: leave it to them
+      free = !!card && getComputedStyle(card, "::after").content === "none";
+      markEdge(free ? card : null);
+      edged = card;
+    }
+    if (!free) return;
+    const { left, top } = card.getBoundingClientRect();
+    card.style.setProperty("--mozok-x", `${Math.round(e.clientX - left)}px`);
+    card.style.setProperty("--mozok-y", `${Math.round(e.clientY - top)}px`);
+  });
+});
+document.documentElement.addEventListener("pointerleave", () => { markEdge(null); edged = null; });

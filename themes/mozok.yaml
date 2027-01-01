@@ -53,7 +53,7 @@ Mozok:
   modes:
     light:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(79, 166, 233, 0.22), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(161, 111, 184, 0.132), transparent 70%) fixed, #f6f7fa fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #f6f7fa fixed"
       ha-panel-toolbar-background: "#f6f7fa"
       app-header-background-color: "rgba(246, 247, 250, 0.62)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -66,6 +66,8 @@ Mozok:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 64px rgba(16, 24, 40, 0.22)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(79, 166, 233, 0.22)"
+      mozok-sky-2: "rgba(161, 111, 184, 0.132)"
       # Accent
       primary-color: "#337ab0"
       text-primary-color: "#ffffff"
@@ -215,7 +217,7 @@ Mozok:
       ha-color-neutral-95: "#eef4fc"
     dark:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(79, 166, 233, 0.3), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(161, 111, 184, 0.18), transparent 70%) fixed, #0c0e10 fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #0c0e10 fixed"
       ha-panel-toolbar-background: "#0c0e10"
       app-header-background-color: "rgba(12, 14, 16, 0.72)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -228,6 +230,8 @@ Mozok:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(79, 166, 233, 0.3)"
+      mozok-sky-2: "rgba(161, 111, 184, 0.18)"
       # Accent
       primary-color: "#7fc5ff"
       text-primary-color: "#0b1014"
@@ -429,7 +433,7 @@ Mozok Teal:
   modes:
     light:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(0, 184, 158, 0.22), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(68, 139, 203, 0.132), transparent 70%) fixed, #f6f7fa fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #f6f7fa fixed"
       ha-panel-toolbar-background: "#f6f7fa"
       app-header-background-color: "rgba(246, 247, 250, 0.62)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -442,6 +446,8 @@ Mozok Teal:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 64px rgba(16, 24, 40, 0.22)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(0, 184, 158, 0.22)"
+      mozok-sky-2: "rgba(68, 139, 203, 0.132)"
       # Accent
       primary-color: "#00816d"
       text-primary-color: "#ffffff"
@@ -591,7 +597,7 @@ Mozok Teal:
       ha-color-neutral-95: "#eef4fc"
     dark:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(0, 184, 158, 0.3), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(68, 139, 203, 0.18), transparent 70%) fixed, #0c0e10 fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #0c0e10 fixed"
       ha-panel-toolbar-background: "#0c0e10"
       app-header-background-color: "rgba(12, 14, 16, 0.72)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -604,6 +610,8 @@ Mozok Teal:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(0, 184, 158, 0.3)"
+      mozok-sky-2: "rgba(68, 139, 203, 0.18)"
       # Accent
       primary-color: "#63d5be"
       text-primary-color: "#0b1014"
@@ -805,7 +813,7 @@ Mozok Violet:
   modes:
     light:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(165, 141, 230, 0.22), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(193, 101, 124, 0.132), transparent 70%) fixed, #f6f7fa fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #f6f7fa fixed"
       ha-panel-toolbar-background: "#f6f7fa"
       app-header-background-color: "rgba(246, 247, 250, 0.62)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -818,6 +826,8 @@ Mozok Violet:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 64px rgba(16, 24, 40, 0.22)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(165, 141, 230, 0.22)"
+      mozok-sky-2: "rgba(193, 101, 124, 0.132)"
       # Accent
       primary-color: "#7966ae"
       text-primary-color: "#ffffff"
@@ -967,7 +977,7 @@ Mozok Violet:
       ha-color-neutral-95: "#eef4fc"
     dark:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(165, 141, 230, 0.3), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(193, 101, 124, 0.18), transparent 70%) fixed, #0c0e10 fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #0c0e10 fixed"
       ha-panel-toolbar-background: "#0c0e10"
       app-header-background-color: "rgba(12, 14, 16, 0.72)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -980,6 +990,8 @@ Mozok Violet:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(165, 141, 230, 0.3)"
+      mozok-sky-2: "rgba(193, 101, 124, 0.18)"
       # Accent
       primary-color: "#c3b0fd"
       text-primary-color: "#0b1014"
@@ -1181,7 +1193,7 @@ Mozok Crimson:
   modes:
     light:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(225, 122, 147, 0.22), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(176, 122, 32, 0.132), transparent 70%) fixed, #f6f7fa fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #f6f7fa fixed"
       ha-panel-toolbar-background: "#f6f7fa"
       app-header-background-color: "rgba(246, 247, 250, 0.62)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -1194,6 +1206,8 @@ Mozok Crimson:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 64px rgba(16, 24, 40, 0.22)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(225, 122, 147, 0.22)"
+      mozok-sky-2: "rgba(176, 122, 32, 0.132)"
       # Accent
       primary-color: "#a9576c"
       text-primary-color: "#ffffff"
@@ -1343,7 +1357,7 @@ Mozok Crimson:
       ha-color-neutral-95: "#eef4fc"
     dark:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(225, 122, 147, 0.3), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(176, 122, 32, 0.18), transparent 70%) fixed, #0c0e10 fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #0c0e10 fixed"
       ha-panel-toolbar-background: "#0c0e10"
       app-header-background-color: "rgba(12, 14, 16, 0.72)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -1356,6 +1370,8 @@ Mozok Crimson:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(225, 122, 147, 0.3)"
+      mozok-sky-2: "rgba(176, 122, 32, 0.18)"
       # Accent
       primary-color: "#fa9fb4"
       text-primary-color: "#0b1014"
@@ -1557,7 +1573,7 @@ Mozok Amber:
   modes:
     light:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(213, 140, 59, 0.22), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(102, 150, 73, 0.132), transparent 70%) fixed, #f6f7fa fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #f6f7fa fixed"
       ha-panel-toolbar-background: "#f6f7fa"
       app-header-background-color: "rgba(246, 247, 250, 0.62)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -1570,6 +1586,8 @@ Mozok Amber:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 64px rgba(16, 24, 40, 0.22)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(213, 140, 59, 0.22)"
+      mozok-sky-2: "rgba(102, 150, 73, 0.132)"
       # Accent
       primary-color: "#a06522"
       text-primary-color: "#ffffff"
@@ -1719,7 +1737,7 @@ Mozok Amber:
       ha-color-neutral-95: "#eef4fc"
     dark:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(213, 140, 59, 0.3), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(102, 150, 73, 0.18), transparent 70%) fixed, #0c0e10 fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #0c0e10 fixed"
       ha-panel-toolbar-background: "#0c0e10"
       app-header-background-color: "rgba(12, 14, 16, 0.72)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -1732,6 +1750,8 @@ Mozok Amber:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(213, 140, 59, 0.3)"
+      mozok-sky-2: "rgba(102, 150, 73, 0.18)"
       # Accent
       primary-color: "#efaf6f"
       text-primary-color: "#0b1014"
@@ -1933,7 +1953,7 @@ Mozok Green:
   modes:
     light:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(103, 179, 106, 0.22), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(0, 151, 179, 0.132), transparent 70%) fixed, #f6f7fa fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #f6f7fa fixed"
       ha-panel-toolbar-background: "#f6f7fa"
       app-header-background-color: "rgba(246, 247, 250, 0.62)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -1946,6 +1966,8 @@ Mozok Green:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 64px rgba(16, 24, 40, 0.22)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(103, 179, 106, 0.22)"
+      mozok-sky-2: "rgba(0, 151, 179, 0.132)"
       # Accent
       primary-color: "#407e43"
       text-primary-color: "#ffffff"
@@ -2095,7 +2117,7 @@ Mozok Green:
       ha-color-neutral-95: "#eef4fc"
     dark:
       # Glass
-      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, rgba(103, 179, 106, 0.3), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, rgba(0, 151, 179, 0.18), transparent 70%) fixed, #0c0e10 fixed"
+      ha-panel-background: "radial-gradient(52vw 46vh at 88% 4%, var(--mozok-sky-now-1, var(--mozok-sky-1)), transparent 70%) fixed, radial-gradient(44vw 50vh at 30% 108%, var(--mozok-sky-now-2, var(--mozok-sky-2)), transparent 70%) fixed, #0c0e10 fixed"
       ha-panel-toolbar-background: "#0c0e10"
       app-header-background-color: "rgba(12, 14, 16, 0.72)"
       app-header-backdrop-filter: "blur(32px) saturate(1.5)"
@@ -2108,6 +2130,8 @@ Mozok Green:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55)"
       mozok-halo: "1"
+      mozok-sky-1: "rgba(103, 179, 106, 0.3)"
+      mozok-sky-2: "rgba(0, 151, 179, 0.18)"
       # Accent
       primary-color: "#90d192"
       text-primary-color: "#0b1014"
@@ -2322,6 +2346,8 @@ Mozok Solid:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 64px rgba(16, 24, 40, 0.22)"
       mozok-halo: "0"
+      mozok-sky-1: "rgba(79, 166, 233, 0.22)"
+      mozok-sky-2: "rgba(161, 111, 184, 0.132)"
       # Accent
       primary-color: "#337ab0"
       text-primary-color: "#ffffff"
@@ -2484,6 +2510,8 @@ Mozok Solid:
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55)"
       mozok-halo: "0"
+      mozok-sky-1: "rgba(79, 166, 233, 0.3)"
+      mozok-sky-2: "rgba(161, 111, 184, 0.18)"
       # Accent
       primary-color: "#7fc5ff"
       text-primary-color: "#0b1014"

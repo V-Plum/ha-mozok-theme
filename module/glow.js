@@ -66,14 +66,12 @@ const glowingMotion = moving(glowing({
 }));
 
 // Two things styles cannot know: how bright a lamp is, and which zone of a gauge the needle stands in.
-const after = (name, mark) => customElements.whenDefined(name).then(({ prototype }) => {
+const after = (name, mark) => !window.mozokModule && customElements.whenDefined(name).then(({ prototype }) => {
   const original = prototype.updated;
-  if (original?.mozok) return;  // the module may be loaded twice
   prototype.updated = function (...args) {
     original?.apply(this, args);
     try { mark(this); } catch { /* another version of Home Assistant: no glow here, nothing else may break */ }
   };
-  prototype.updated.mozok = true;
 });
 after("hui-tile-card", (card) => {
   const lamp = card.hass?.states[card._config?.entity];
@@ -96,11 +94,3 @@ after("ha-gauge", (gauge) => {
     path.style.setProperty("--mozok-level", path.getAttribute("stroke"));
   });
 });
-
-// On trial: the glow shows on the page "theme-test" only, until it has proved smooth on a phone.
-const trial = new CSSStyleSheet();
-trial.replaceSync("html[data-mozok-trial] { --mozok-trial: 1; }");
-const tryOut = () => document.documentElement.toggleAttribute("data-mozok-trial", location.pathname.endsWith("/theme-test"));
-window.addEventListener("location-changed", tryOut);
-window.addEventListener("popstate", tryOut);
-tryOut();

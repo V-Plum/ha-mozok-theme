@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from mozok_theme import tokens
-from mozok_theme.color import blend, contrast
+from mozok_theme.color import blend, contrast, oklch
 from mozok_theme.glass import glow_colours, surfaces
 from mozok_theme.mapping import COMMON, mode
 from mozok_theme.shape import SHAPE
@@ -45,6 +45,7 @@ PAIRS = [
     *[(f"ha-color-on-{n}-loud", f"ha-color-fill-{n}-loud-resting", 4.5) for n in ("danger", "warning", "success")],
     *[(c, "card-background-color", 3) for c in ("success-color", "warning-color", "error-color", "amber-color", "mozok-unknown")],
 ]
+SKY = (65, 350, 345, 290, 285, 300)  # hues module/living.js gives to the glow during the day
 # The same over the brightest point of the glow. Ordinary text keeps the full limit. The accent, links and state
 # icons are allowed slightly less: the colours are exactly those of Mozok and the spot is small.
 GLOW_PAIRS = [
@@ -111,7 +112,9 @@ def problems(frontend: Path | None) -> list[str]:
                         if ratio < 4.5:
                             found.append(f"{theme}, {m}: on-primary-{kind} on {fill} over {under} is {ratio:.2f}, needs 4.5")
             if theme in HUES:
-                for colour, alpha in glow_colours(tokens.tinted(MODES[m][0], HUES[theme])):
+                spots = [s for hue in (HUES[theme], *SKY) for s in glow_colours(tokens.tinted(MODES[m][0], hue))]
+                spots.append((oklch(0.72, 0.165, 22), MODES[m][0]["glow"]))  # an alarm
+                for colour, alpha in spots:
                     page = blend(colour, alpha, v["primary-background-color"])
                     for text, bg, least in GLOW_PAIRS:
                         under = page if bg == "primary-background-color" else opaque(v[bg], page)
