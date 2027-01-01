@@ -1,10 +1,11 @@
 """Screenshots of the theme on the public Home Assistant demo. Needs Chrome, PyYAML and websockets.
 
-python scripts/preview.py <output folder>     about 30 seconds, four pictures
+python scripts/preview.py <output folder> [--theme "Mozok Solid"] [--only light dark-dialog]
 
 The theme is put into the demo page inside a throw-away browser profile; nothing is sent anywhere
 and no real Home Assistant is touched.
 """
+import argparse
 import asyncio
 import base64
 import json
@@ -22,18 +23,29 @@ import yaml
 THEME = Path(__file__).resolve().parent.parent / "themes" / "mozok.yaml"
 SHOTS = {  # name: (page, dark, width, height)
     "dark": ("#/lovelace/0", True, 1300, 900),
+    "dark-dialog": ("#/lovelace/0", True, 1300, 900),
+    "light-dialog": ("#/lovelace/0", False, 1300, 900),
+    "dark-scrolled": ("#/lovelace/0", True, 400, 850),
     "light": ("#/lovelace/0", False, 1300, 900),
     "dark-energy": ("#/energy", True, 1300, 900),
     "dark-phone": ("#/lovelace/0", True, 400, 850),
 }
 APPLY = """(async () => {
   const el = document.querySelector('ha-demo'), dark = %s;
-  const themes = {...el.hass.themes, themes: {...el.hass.themes.themes, ...%s}, theme: 'Mozok', darkMode: dark};
-  el._updateHass({themes, selectedTheme: {theme: 'Mozok', dark}});
+  const themes = {...el.hass.themes, themes: {...el.hass.themes.themes, ...%s}, theme: '%s', darkMode: dark};
+  el._updateHass({themes, selectedTheme: {theme: '%s', dark}});
   el._applyTheme?.(dark);
   await new Promise(r => setTimeout(r, 2500));
   return getComputedStyle(document.documentElement).getPropertyValue('--mozok-unknown');
 })()"""
+
+EXTRA = {  # what to do on the page before the picture
+    "dark-scrolled": "window.scrollTo(0, 430)",
+}
+EXTRA["dark-dialog"] = EXTRA["light-dialog"] = """document.querySelector('ha-demo').dispatchEvent(
+  new CustomEvent('hass-more-info', {detail: {entityId: Object.keys(document.querySelector('ha-demo').hass.states)
+    .find(e => e.startsWith('light.') && document.querySelector('ha-demo').hass.states[e].state === 'on')}}))"""
+AT_ONCE = 4  # browsers
 
 
 def chrome() -> str:
@@ -44,7 +56,7 @@ def chrome() -> str:
     return found or sys.exit("Chrome not found")
 
 
-async def shoot(name: str, out: Path, theme: dict) -> None:
+async def shoot(name: str, out: Path, themes: dict, variant: str) -> None:
     page, dark, width, height = SHOTS[name]
     # One browser per picture: Chrome does not draw tabs that are in the background.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
@@ -83,23 +95,34 @@ async def shoot(name: str, out: Path, theme: dict) -> None:
                         break
                     await asyncio.sleep(0.5)
                 await asyncio.sleep(5)
-                if not await js(APPLY % (json.dumps(dark), json.dumps(theme))):
+                if not await js(APPLY % (json.dumps(dark), json.dumps(themes), variant, variant)):
                     raise RuntimeError(f"{name}: the theme was not applied")
+                if name in EXTRA:
+                    await js(EXTRA[name])
+                    await asyncio.sleep(2)
                 shot = await call("Page.captureScreenshot", format="png")
                 (out / f"{name}.png").write_bytes(base64.b64decode(shot["data"]))
                 print(out / f"{name}.png")
         finally:
             proc.terminate()
-            proc.wait(10)
+            proc.wait(20)
 
 
 async def main() -> None:
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    out = Path(sys.argv[1])
-    out.mkdir(parents=True, exist_ok=True)
-    theme = yaml.safe_load(THEME.read_text("utf-8"))
-    await asyncio.gather(*(shoot(n, out, theme) for n in SHOTS))
+    args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    args.add_argument("out", type=Path)
+    args.add_argument("--theme", default="Mozok")
+    args.add_argument("--only", nargs="+", choices=SHOTS, default=list(SHOTS))
+    a = args.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    themes = yaml.safe_load(THEME.read_text("utf-8"))
+    gate = asyncio.Semaphore(AT_ONCE)
+
+    async def one(name):
+        async with gate:
+            await shoot(name, a.out, themes, a.theme)
+
+    await asyncio.gather(*map(one, a.only))
 
 
 if __name__ == "__main__":

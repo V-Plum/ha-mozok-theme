@@ -5,6 +5,7 @@ derives --rgb-* variables and palettes from hex values only.
 """
 
 HUE = 245
+BLUR = "blur(32px) saturate(1.5)"
 
 LIGHT = {
     "accent": (0.56, 0.11, HUE),
@@ -24,8 +25,13 @@ LIGHT = {
     "hover": "rgba(20, 30, 50, 0.05)",
     "scrim": "rgba(20, 26, 38, 0.32)",
     "ink": "20, 30, 50",
+    "edge": "rgba(255, 255, 255, 0.9)",
+    "shadow": "0 1px 1px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.07)",
+    "shadow_l": "0 24px 64px rgba(16, 24, 40, 0.22)",
+    "a0": 0.62,
     "a2": 0.6,
     "a3": 0.9,
+    "glow": 0.22,
 }
 
 DARK = {
@@ -46,6 +52,11 @@ DARK = {
     "hover": "rgba(255, 255, 255, 0.06)",
     "scrim": "rgba(0, 0, 0, 0.5)",
     "ink": "255, 255, 255",
+    "edge": "rgba(255, 255, 255, 0.08)",
+    "shadow": "0 1px 1px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.22)",
+    "shadow_l": "0 24px 64px rgba(0, 0, 0, 0.55)",
+    "a0": 0.72,
     "a2": 0.46,
     "a3": 0.88,
+    "glow": 0.3,
 }

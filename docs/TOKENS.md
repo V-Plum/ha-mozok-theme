@@ -18,13 +18,25 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
 | `--surface`, dialog layer | `#fefefe` | `#252a2e` | `ha-dialog-surface-background` |
 | `--text`, `--muted`, `--faint` | | | `primary-`, `secondary-`, `disabled-text-color` |
 | `--line` | | | `divider-color`, `ha-card-border-color` |
+| `--a2`, `--a3` (card, dialog) | 0.6, 0.9 | 0.46, 0.88 | `ha-card-background`, `ha-dialog-surface-background` |
+| `--a0` (window) | 0.62 | 0.72 | `app-header-background-color` |
+| `--blur` 32px, saturate 1.5 | | | `ha-card-`, `ha-dialog-surface-`, `app-header-backdrop-filter` |
+| `--edge`, `--shadow`, `--shadow-l` | | | `ha-card-box-shadow`, `dialog-box-shadow` |
+| `--glow` and `body::before` | 0.22 | 0.3 | `ha-panel-background` |
+| `--r-m`, `--r-l` | 22px, 28px | | `ha-card-border-radius`, `ha-dialog-border-radius` |
+| pills | 999px | | `ha-card-features-border-radius`; buttons are pills in Home Assistant already |
 
 ## Decisions
 
 - **Hex, not `oklch()`.** Home Assistant makes `--rgb-*` variables only from hex values and reads chart colours
   as hex or `rgb()`. The build converts the tokens.
-- **Solid surfaces for now.** Card and dialog colours are the Mozok glass already mixed with the window colour.
-  Real transparency and blur come with HMT-5; these values stay as the version without transparency.
+- **Two themes.** *Mozok* is the glass. *Mozok Solid* has the same layers mixed with the window colour, without
+  transparency, blur and glow: Mozok has the same switch, and blur can be heavy for a wall tablet.
+- **`card-background-color` stays solid in both.** Menus, tables and the sidebar use it, and they lie on top of
+  other content. Only `ha-card-background`, which cards and badges read first, is translucent.
+- **The glow is `ha-panel-background`**, so it is behind every page, not only dashboards. A dashboard with its
+  own background keeps it.
+- **The scrim has no `brightness()` filter.** Home Assistant darkens the page twice, Mozok once.
 - **"On" is the accent, not amber.** In Mozok a saturated colour means state, selection or action, and the
   warning colour means "attention". A lamp with its own colour still shows that colour. Climate modes, weather
   and alarm states keep their own colours.
@@ -40,6 +52,12 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
 - **Energy dashboard colours are left alone.** Their meaning (solar, grid, gas) is a Home Assistant convention.
 
 ## Known limitations
+
+Dialogs and charts keep Roboto: the page and the chart component name that font directly, not through a
+variable. Table digits (`tabular-nums`) and heading weights have no variables either.
+
+The sidebar keeps its shape, and the corner radius of its items is the one of all small elements. The floating
+sidebar of Mozok needs more than theme variables.
 
 Home Assistant hardcodes white on top of the accent in a few places (the slider handle, the lock management
 dialogs of Matter and Z-Wave, the map overview). On the light accent of the dark mode it is hard to see, and
