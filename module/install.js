@@ -6,7 +6,9 @@ document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
 const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs, energy, energyGlow, answering, devices, devicesMotion, opening];
-if (!window.mozokModule) {  // the module may be loaded twice
+if (window.mozokModule) {
+  console.warn("Mozok theme: the module is loaded twice, only the first copy works. Remove one of them, or updates of the other will not show.");
+} else {
   window.mozokModule = true;
   const sheets = new Map();  // component: its style sheets
   for (const [name, css] of parts.flatMap(Object.entries)) {

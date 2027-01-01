@@ -1,46 +1,84 @@
 # Mozok Theme for Home Assistant
 
-A Home Assistant theme that follows the look of [Mozok](https://github.com/V-Plum/mozok) ("Quiet Glass"):
-the same colours, corner radii, transparency, visual elements and, where Home Assistant allows it, motion.
+**English** | [Українська](README.uk.md)
 
-**Status:** in development. `themes/mozok.yaml` has these themes, each with light and dark modes: **Mozok** (glass),
-**Mozok Solid** (the same without transparency and blur, for slower devices) and Mozok in the other accents of the app:
-**Teal, Violet, Crimson, Green**. No release yet.
+Quiet glass for Home Assistant: layered translucent surfaces, round shapes, colour only where it means something, and light
+that shows what is on. It follows the look of the app [Mozok](https://github.com/V-Plum/mozok).
 
-## Goals
+![Cards arrive, light follows the mouse, a lamp goes on and its dialog grows out of the card](docs/images/motion.webp)
 
-- Light and dark modes built from the Mozok design tokens.
-- Layered glass: sidebar, cards and dialogs differ by opacity, not by borders.
-- Saturated colour only for state, selection and actions.
-- Short, calm motion that respects the system "reduce motion" setting.
-- Dashboards keep their layout and names. The theme file changes appearance only; the optional module also changes
-  how sliders read a touch, see [What the module changes besides the look](#what-the-module-changes-besides-the-look).
+| Dark | Light |
+|---|---|
+| ![Dashboard in the dark mode](docs/images/dark.webp) | ![Dashboard in the light mode](docs/images/light.webp) |
+| ![Energy dashboard](docs/images/energy.webp) | ![Dialog of a lamp](docs/images/dialog.webp) |
 
-## Approach
+<img src="docs/images/phone.webp" width="300" alt="Dashboard on a phone"> <img src="docs/images/menu.webp" width="300" alt="Sidebar on a phone">
 
-1. **Base** - a plain theme file (`themes/mozok.yaml`) that needs no extra modules.
-2. **Extras** - the floating sidebar, light that reacts and animations, which theme variables alone
-   cannot do. The base must stay usable without them.
+All pictures show the public demo of Home Assistant, with the theme file and the optional module.
 
-## Source of the style
+## What you get
 
-In the Mozok repository: `app/src/app.css` (tokens) and `docs/DESIGN.md` (rules). When they disagree, `app.css` wins.
+**Six themes**, each with light and dark modes: **Mozok** (glass), **Mozok Solid** (the same without transparency and blur, for
+slower devices) and Mozok in the accents **Teal, Violet, Crimson, Green**.
 
+The project has two parts. *Mozok Solid* keeps the shapes, but none of the light and the living background.
+
+| | Theme file | Optional module |
+|---|---|---|
+| Colours, glass, radii, the glow behind the page | yes | |
+| Floating sidebar, round fields, sliders, menus and gauges | | yes |
+| Calm charts; average, minimum and maximum in different colours | | yes |
+| Light: lamps light their tiles, edges of cards light up near the mouse, a reading that changes lights up | | yes |
+| The background follows the sun and turns red during an alarm, fans turn, dialogs grow out of their card | | yes |
+
+Dashboards keep their layout and names. Movement is short and stops when the system asks for reduced motion.
+
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-1. Copy `themes/mozok.yaml` to the `themes` folder of your Home Assistant configuration and run the action
-   `frontend.reload_themes`. The configuration needs `frontend: themes: !include_dir_merge_named themes`.
-2. Optional, for the floating sidebar, nicer fields, menus, sliders and gauges, movement, and the right font in dialogs: copy `www/mozok-theme.js` to `www`, then add
-   `/local/mozok-theme.js` as a *JavaScript module* in Settings > Dashboards > Resources.
-   Resources load with the first dashboard. To have the module on every page from the start, also copy
-   `www/mozok-theme-loader.js` and add it to `configuration.yaml` (needs one restart; later updates of the theme do not):
+### Theme
 
-   ```yaml
-   frontend:
-     extra_module_url:
-       - /local/mozok-theme-loader.js?v=1  # raise the number if this file itself ever changes
-   ```
-3. Choose **Mozok** in your user profile.
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=V-Plum&repository=ha-mozok-theme&category=theme)
+
+The button adds this repository to your Marketplace, where you can install it and get updates. It needs Home Assistant 2026.11 or
+later and a GitHub account connected to the Marketplace.
+
+By hand: copy `mozok.yaml` from the [latest release](https://github.com/V-Plum/ha-mozok-theme/releases/latest) to the `themes`
+folder of your configuration and run the action `frontend.reload_themes`.
+<!-- ha-marketplace:exclude-end -->
+
+## After installing
+
+Choose **Mozok** in your user profile. If it is not in the list, `configuration.yaml` lacks the line
+`themes:` under `frontend:`. Add it there and restart; there must be only one `frontend:` in the file:
+
+```yaml
+frontend:
+  themes: !include_dir_merge_named themes
+```
+
+### Module (optional)
+
+The Marketplace installs only the theme file from this repository, the module is added by hand:
+
+1. Copy `mozok-theme.js` from the [latest release](https://github.com/V-Plum/ha-mozok-theme/releases/latest) to the `www` folder
+   of your configuration. If that folder is new, restart Home Assistant.
+2. Add `/local/mozok-theme.js` as a *JavaScript module* in Settings > Dashboards > Resources (three dots, top right).
+   Reload the page; on a phone close the app and open it again.
+
+Resources load with the first dashboard. To have the module on every page from the start, and new versions of it without changing
+anything, copy `mozok-theme-loader.js` too and, instead of step 2, add it under the `frontend:` you
+already have in `configuration.yaml`. This needs one restart:
+
+```yaml
+frontend:
+  themes: !include_dir_merge_named themes
+  extra_module_url:
+    - /local/mozok-theme-loader.js?v=1  # raise the number if this file itself ever changes
+```
+
+To remove it, delete the resource or that line. What stays is the theme file alone, and sliders work in
+Home Assistant's own way again.
 
 ## What the module changes besides the look
 
@@ -86,15 +124,22 @@ Movement stops when the system asks for reduced motion.
 python scripts/build.py             # build both files and check the contrast
 python scripts/build.py --check     # only check that they are up to date
 python scripts/preview.py <folder>  # screenshots on the public Home Assistant demo
+python scripts/compare.py <old checkout> <folder>  # what looks different from another version
+python scripts/film.py docs/images/motion.webp     # the film above
 python scripts/source.py           # compare the tokens with the current Mozok
 node --test tests/*.test.mjs       # sliders; with FRONTEND=<checkout of the frontend> also the names the module needs
 ```
 
-`preview.py` needs Chrome and the Python packages `pyyaml` and `websockets`; `build.py` and `source.py` need only Python.
+`preview.py`, `compare.py` and `film.py` need Chrome and the Python packages `pyyaml`, `websockets` and, except the first, `pillow`; `build.py` and `source.py` need only Python.
 Pull requests and pushes to `main` run `build.py --check` and the tests, pull requests also compare the names with the frontend
 the theme is made with. The weekly run takes the latest and the development version instead, and the current Mozok tokens.
 
+Pull requests that change the look get pictures of every page that differs, drawn with the old and the new version at the
+same time. A release is a tag: add a section to [CHANGELOG.md](CHANGELOG.md), then push `v1.2.3`.
+
 How the tokens map to Home Assistant variables, and why: [docs/TOKENS.md](docs/TOKENS.md).
+
+The style comes from the Mozok repository: `app/src/app.css` (tokens) and `docs/DESIGN.md` (rules). When they disagree, `app.css` wins.
 
 ## License
 
