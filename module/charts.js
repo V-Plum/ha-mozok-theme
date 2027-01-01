@@ -94,9 +94,9 @@ customElements.whenDefined("ha-chart-base").then(({ prototype }) => {
 });
 
 const graphs = {
-  // marks in the legend are as pale as the bars were: their own shape once more, in the full colour
+  // marks in the legend are as pale as the bars were: their own shape once more makes them as strong
   "ha-chart-base": `
-    .legend-toggle ha-svg-icon { filter: drop-shadow(0 0 0 rgb(from currentcolor r g b)); }`,
+    .legend-toggle ha-svg-icon { filter: drop-shadow(0 0 0 rgb(from currentcolor r g b / 1)); }`,
   // small graphs in tiles are drawings, here styles are enough: the fill fades out downwards
   "hui-graph-base": `
     .line { opacity: 1; }

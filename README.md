@@ -3,8 +3,9 @@
 A Home Assistant theme that follows the look of [Mozok](https://github.com/V-Plum/mozok) ("Quiet Glass"):
 the same colours, corner radii, transparency, visual elements and, where Home Assistant allows it, motion.
 
-**Status:** in development. `themes/mozok.yaml` has two themes, each with light and dark modes: **Mozok** (glass)
-and **Mozok Solid** (the same without transparency and blur, for slower devices). Motion is next. No release yet.
+**Status:** in development. `themes/mozok.yaml` has these themes, each with light and dark modes: **Mozok** (glass),
+**Mozok Solid** (the same without transparency and blur, for slower devices) and Mozok in the other accents of the app:
+**Teal, Violet, Crimson, Amber, Green**. No release yet.
 
 ## Goals
 

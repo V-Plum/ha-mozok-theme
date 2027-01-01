@@ -143,9 +143,9 @@ customElements.whenDefined("ha-chart-base").then(({ prototype }) => {
 });
 
 const graphs = {
-  // marks in the legend are as pale as the bars were: their own shape once more, in the full colour
+  // marks in the legend are as pale as the bars were: their own shape once more makes them as strong
   "ha-chart-base": `
-    .legend-toggle ha-svg-icon { filter: drop-shadow(0 0 0 rgb(from currentcolor r g b)); }`,
+    .legend-toggle ha-svg-icon { filter: drop-shadow(0 0 0 rgb(from currentcolor r g b / 1)); }`,
   // small graphs in tiles are drawings, here styles are enough: the fill fades out downwards
   "hui-graph-base": `
     .line { opacity: 1; }
@@ -421,9 +421,9 @@ const list = (object, css) => Object.entries(object).map(css).join("\n");
 const energy = {
   "hui-energy-distribution-card": `
     @media (prefers-reduced-motion: no-preference) {
-      .lines path { stroke-opacity: 0.28; transition: stroke-opacity 400ms ${EASE}; }
-      ${list(flows, ([dot, [, line]]) => `.lines .flow:has(.flow-dot.${dot}[data-path="${line}"]) #${line} { stroke-opacity: 1; }`)}
-      .lines .flow:has(.flow-dot.return[data-path="grid"]) #grid { stroke-opacity: 1; }
+      .flow path { stroke-opacity: 0.28; transition: stroke-opacity 400ms ${EASE}; }
+      ${list(flows, ([dot, [, line]]) => `.flow:has(.flow-dot.${dot}[data-path="${line}"]) #${line} { stroke-opacity: 1; }`)}
+      .flow:has(.flow-dot.return[data-path="grid"]) #grid { stroke-opacity: 1; }
     }`,
 };
 const energyGlow = glowing({

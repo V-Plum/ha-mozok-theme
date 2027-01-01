@@ -24,9 +24,9 @@ const list = (object, css) => Object.entries(object).map(css).join("\n");
 const energy = {
   "hui-energy-distribution-card": `
     @media (prefers-reduced-motion: no-preference) {
-      .lines path { stroke-opacity: 0.28; transition: stroke-opacity 400ms ${EASE}; }
-      ${list(flows, ([dot, [, line]]) => `.lines .flow:has(.flow-dot.${dot}[data-path="${line}"]) #${line} { stroke-opacity: 1; }`)}
-      .lines .flow:has(.flow-dot.return[data-path="grid"]) #grid { stroke-opacity: 1; }
+      .flow path { stroke-opacity: 0.28; transition: stroke-opacity 400ms ${EASE}; }
+      ${list(flows, ([dot, [, line]]) => `.flow:has(.flow-dot.${dot}[data-path="${line}"]) #${line} { stroke-opacity: 1; }`)}
+      .flow:has(.flow-dot.return[data-path="grid"]) #grid { stroke-opacity: 1; }
     }`,
 };
 const energyGlow = glowing({
