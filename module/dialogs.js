@@ -89,7 +89,7 @@ const dialogs = {
     }
     :host([size="s"]) ha-button { --ha-button-height: 26px; }
     /* on a phone the longer names take two lines */
-    @media (max-width: 600px) { :host([size="s"]) ha-button { --ha-button-height: 34px; } }
+    @media (max-width: 870px), (max-height: 500px) { :host([size="s"]) ha-button { --ha-button-height: 34px; } }
     ha-button[appearance="filled"] { --wa-color-fill-normal: transparent; --ha-color-fill-disabled-normal-resting: transparent; }`,
   // The tabs of a trace have a line of their own; the bar behind them is not needed.
   "ha-automation-trace": `
