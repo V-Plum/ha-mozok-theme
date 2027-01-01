@@ -87,7 +87,9 @@ const sliders = {
 const gauge = {
   "ha-gauge": `
     .gauge { overflow: visible; }
-    .levels-base, .levels-base + .level, .level:has(+ .needle), .level:has(+ .value), .value { stroke-linecap: round !important; }`,
+    .levels-base, .levels-base + .level, .level:has(+ .needle), .level:has(+ .value), .value { stroke-linecap: round !important; }
+    /* that tiny stroke is round on both sides: cut the inner one, or the last level would look longer than it is */
+    .level + .level:has(+ .needle) { clip-path: inset(0 -7px -7px -7px) fill-box; }`,
 };
 
 // Home Assistant gives the button card no side margins: a long name touches the edges. Two lines at most, the icon gives way.
@@ -100,6 +102,7 @@ const buttons = {
       -webkit-line-clamp: 2;
       overflow: hidden;
       overflow-wrap: break-word;
+      line-height: 1.35;
     }
     ha-state-icon { min-height: 0; }`,
   // The row of buttons in the entities card. Without a name Home Assistant still keeps the place for it, so the icon
@@ -122,8 +125,8 @@ const buttons = {
 // Blocks inside cards have the radius of fields, Home Assistant keeps them at 4 px.
 const blocks = {
   "ha-alert": `
-    .issue-type { --ha-alert-padding: 10px 12px; }
-    .issue-type::after { border-radius: 12px; }`,
+    .issue-type { padding: var(--ha-alert-padding, 10px 12px); }
+    .issue-type::after { border-radius: calc(var(--ha-border-radius-sm, 4px) * 3); }`,
   "ha-markdown": `
     pre { border-radius: 12px; }
     code { border-radius: 6px; }`,

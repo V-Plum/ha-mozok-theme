@@ -34,8 +34,8 @@ SHOTS = {  # name: (page, dark, width, height)
     "dark-fan": ("#/lovelace/0", True, 700, 760),
     "dark-inputs": ("#/lovelace/0", True, 900, 760),
     "light-inputs": ("#/lovelace/0", False, 900, 760),
-    "dark-parts": ("#/lovelace/0", True, 1000, 1150),
-    "light-parts": ("#/lovelace/0", False, 1000, 1150),
+    "dark-parts": ("#/lovelace/0", True, 1000, 1350),
+    "light-parts": ("#/lovelace/0", False, 1000, 1350),
     "dark-phone": ("#/lovelace/0", True, 400, 850),
 }
 APPLY = """(async () => {
@@ -129,6 +129,9 @@ PARTS = """(async () => {
   const notes = make('markdown', {content: '`code`\\n\\n```yaml\\ntype: markdown\\n```\\n\\n' + ['info', 'success', 'warning', 'error']
     .map(t => `<ha-alert alert-type="${t}"${t === 'error' ? ' title="Title"' : ''}>Text</ha-alert>`).join('\\n')}, {});
   notes.style.width = '300px'; box.append(notes);
+  const narrow = make('gauge', {entity: 'sensor.g50', name: 'Red from 98', min: 0, max: 100, needle: true,
+    severity: {green: 0, yellow: 75, red: 98}}, {});
+  narrow.style.width = '220px'; box.append(narrow);
   box.append(make('entities', {entities: [{type: 'buttons', entities: ['switch.b', 'sensor.g3', {entity: 'switch.b', name: 'Name'}]}]}, {}));
   box.append(make('entities', {entities: ['input_datetime.t']}, one('input_datetime.t', '16:10:00',
     {friendly_name: 'Loads the fields', has_date: false, has_time: true, hour: 16, minute: 10, second: 0})));
