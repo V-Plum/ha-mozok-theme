@@ -1,0 +1,60 @@
+# What changes around the theme: the Home Assistant frontend and the design of Mozok.
+name: Upstream
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  home-assistant:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [release, dev]  # dev is an early warning
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # a pull request must not wait for what Home Assistant has not released yet
+    continue-on-error: ${{ matrix.version == 'dev' && github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Find the frontend
+        id: frontend
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -euo pipefail
+          ref=dev
+          if [ "$VERSION" = release ]; then
+            core=$(gh api repos/home-assistant/core/releases/latest --jq .tag_name)
+            ref=$(curl -sSf "https://raw.githubusercontent.com/home-assistant/core/$core/homeassistant/package_constraints.txt" | sed -n 's/^home-assistant-frontend==//p')
+            test -n "$ref"
+            echo "Home Assistant $core, frontend $ref" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: home-assistant/frontend
+          ref: ${{ steps.frontend.outputs.ref }}
+          path: frontend
+          sparse-checkout: src
+      - name: Variables of the theme
+        run: python scripts/build.py --check --frontend frontend
+      - name: Names the module needs
+        if: ${{ !cancelled() }}
+        run: FRONTEND=frontend node --test tests/contract.test.mjs
+  mozok:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python scripts/source.py
