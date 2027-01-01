@@ -70,8 +70,15 @@ const header = {
     .scrolled .shadow-container { box-shadow: 0 1px 0 var(--divider-color); }`,
   "hass-subpage": SUBPAGE,
   "hass-tabs-subpage": SUBPAGE,
+  // Tabs that do not fit fade out before the arrow. A fill below the arrow would show on the glass as a dark box.
+  "ha-tab-group": `
+    .tab-group-top .nav { mask: linear-gradient(90deg, transparent var(--mozok-fade-left, -32px), #000 calc(var(--mozok-fade-left, -32px) + 32px)
+      calc(100% - var(--mozok-fade-right, -32px) - 32px), transparent calc(100% - var(--mozok-fade-right, -32px))); }
+    .nav-container:dir(ltr):has(.scroll-button-start), .nav-container:dir(rtl):has(.scroll-button-end) { --mozok-fade-left: 12px; }
+    .nav-container:dir(ltr):has(.scroll-button-end), .nav-container:dir(rtl):has(.scroll-button-start) { --mozok-fade-right: 12px; }`,
   // Dashboards scroll under the header: there it turns into glass that fades out at its edges.
   "hui-root": `
+    ha-tab-group::part(scroll-button), .edit-mode ha-tab-group::part(scroll-button) { background: none; }
     .header { background-color: transparent; backdrop-filter: none; }
     .toolbar { border-bottom-color: transparent; }
     :host([scrolled]) .header { box-shadow: none; }
