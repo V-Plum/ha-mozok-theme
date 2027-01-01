@@ -1,4 +1,5 @@
 # What changes around the theme: the Home Assistant frontend and the design of Mozok.
+# GitHub stops schedules of a public repository after 60 days without a commit: then enable it again in Actions.
 name: Upstream
 on:
   schedule:
@@ -12,11 +13,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [release, dev]  # dev is an early warning
+        # a pull request is checked against the version the theme is made with: news from outside must not stop it
+        version: ${{ fromJSON(github.event_name == 'pull_request' && '["20261125.7"]' || '["release", "dev"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # a pull request must not wait for what Home Assistant has not released yet
-    continue-on-error: ${{ matrix.version == 'dev' && github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,7 +30,7 @@ jobs:
           VERSION: ${{ matrix.version }}
         run: |
           set -euo pipefail
-          ref=dev
+          ref=$VERSION
           if [ "$VERSION" = release ]; then
             core=$(gh api repos/home-assistant/core/releases/latest --jq .tag_name)
             ref=$(curl -sSf "https://raw.githubusercontent.com/home-assistant/core/$core/homeassistant/package_constraints.txt" | sed -n 's/^home-assistant-frontend==//p')
@@ -48,7 +48,10 @@ jobs:
         run: python scripts/build.py --check --frontend frontend
       - name: Names the module needs
         if: ${{ !cancelled() }}
-        run: FRONTEND=frontend node --test tests/contract.test.mjs
+        env:
+          FRONTEND: frontend
+          EARLY: ${{ matrix.version == 'dev' && '1' || '' }}  # only what is not known yet
+        run: node --test tests/contract.test.mjs
   mozok:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest

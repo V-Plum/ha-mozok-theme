@@ -51,7 +51,7 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
   *Green* is close to the success colour (4.7 in the dark mode). It stays: "on" and "fine" do not contradict each other.
 - **Links in the light mode.** The accent is 4.3:1 on the window background, text should have 4.5:1. Links in
   markdown have their own variable and are a shade darker; all other links use `primary-color`, which stays
-  exactly as in Mozok. Over the brightest point of the glow the accent drops to about 3.6:1 and links to 4.1:1;
+  exactly as in Mozok. Over the brightest point of the glow the accent drops to about 3.5:1 and links to 4:1;
   ordinary text stays above 4.5:1 everywhere.
 - **Own palettes instead of Home Assistant's formula.** The formula scales lightness from zero, so the darkest
   steps turn black and the quiet background of alerts disappears in the dark mode.
@@ -103,12 +103,16 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Opening**: cards arrive one after another, a dialog grows out of the card that opened it.
 - **Dialogs** use the font of the theme.
 
+*Mozok Solid* has the shapes and the calm movement, but none of the light: no glow of any kind, no turning fans, no lit
+readings, edges or climate tiles, and no cards and dialogs that arrive from somewhere.
+
 With reduced motion switched on in the system nothing of this moves; an alarm keeps its steady tint.
 
 The file is built from the parts in `module/` by `scripts/build.py`.
 
-An own module rather than card-mod or UIX: nothing else to install, no work per card, and the rules are applied
-once per component type, not by watching the page. The price is that it depends on the inner names of Home
+An own module rather than card-mod or UIX: nothing else to install, and the styles are applied once per component
+type. Some effects need more: tiles, gauges and readings are looked at when they update, the sun every 4 seconds, the
+pointer once per frame, and after a change of page the document is searched once for components made earlier. The price is that it depends on the inner names of Home
 Assistant's components. If one is renamed, that element goes back to its standard look and nothing breaks.
 
 ## Known limitations

@@ -19,7 +19,7 @@ the same colours, corner radii, transparency, visual elements and, where Home As
 ## Approach
 
 1. **Base** - a plain theme file (`themes/mozok.yaml`) that needs no extra modules.
-2. **Extras** - the glow behind the glass, the floating sidebar and animations, which theme variables alone
+2. **Extras** - the floating sidebar, light that reacts and animations, which theme variables alone
    cannot do. The base must stay usable without them.
 
 ## Source of the style
@@ -55,24 +55,27 @@ another theme or in an old browser, sliders work in Home Assistant's own way.
 
 ## Supported versions
 
-The theme file uses documented and public variables and is not sensitive to the version. The module adds styles to
+The theme file sets variables the frontend reads; some are newer than others, and an older version ignores the ones it does not
+know (2026.10 has no glow behind the page). The module adds styles to
 the inside of Home Assistant's components and wraps a few of their methods. If a name changes, that part goes back to its standard
 look. Names are compared with the source of the frontend:
 
 | Home Assistant | Frontend | Module |
 |---|---|---|
 | 2026.12 | 20261125.7 | everything; this is the version the theme is made with |
-| 2026.11 | 20261028.4 | all but two places: rows of the media browser, the dialog for a new integration |
-| 2026.10 and older | | not supported: more than ten places keep the standard look |
+| 2026.11 | 20261028.4 | all but six places, among them the dialog for a new integration, to-do lists and rows of the media browser |
+| 2026.10 and older | | not supported: about twenty places keep the standard look |
 
 The comparison runs every week against the latest release and the development version of the frontend. It finds renamed
-parts, not every change in how they look.
+components, classes, attributes, variables and methods. It does not see changes in how a part is built or looks, nor the
+insides of Web Awesome, the library under dialogs, menus and tabs.
 
 ## Accessibility
 
 No claim of full WCAG conformance. Ordinary text has at least 4.5:1 (level AA) everywhere, also over the glow, and the build checks it.
 Some colours are kept exactly as in Mozok and are below that: links and other text in the accent have 4.3:1 on the
-light page and about 3.5:1 over its brightest spot; icons of states go down to 2.85:1 there, where AA asks for 3:1.
+light page and about 3.5:1 over its brightest spot; icons of states go down to 2.85:1 there, where AA asks for 3:1. Text on tonal buttons under the mouse goes down to
+about 4.2:1 over that spot in the dark mode.
 Movement stops when the system asks for reduced motion.
 
 ## Development
@@ -88,7 +91,8 @@ node --test tests/*.test.mjs       # sliders; with FRONTEND=<checkout of the fro
 ```
 
 `preview.py` needs Chrome and the Python packages `pyyaml` and `websockets`; `build.py` and `source.py` need only Python.
-Every push runs `build.py --check` and the tests; the weekly run adds the latest frontend and the Mozok tokens.
+Pull requests and pushes to `main` run `build.py --check` and the tests, pull requests also compare the names with the frontend
+the theme is made with. The weekly run takes the latest and the development version instead, and the current Mozok tokens.
 
 How the tokens map to Home Assistant variables, and why: [docs/TOKENS.md](docs/TOKENS.md).
 
