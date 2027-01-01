@@ -17,12 +17,19 @@ from preview import ROOT, SHOTS
 
 NOISE = 12  # of 255: softer differences cannot be seen
 LEAST = 0.0002  # share of the pixels
+FAINT, WIDE = 2, 0.05  # a change too soft to be counted above still counts when it covers this share of the page
 
 
-def changed(out: Path, name: str) -> Image.Image:
+def changed(out: Path, name: str) -> tuple[Image.Image, Image.Image]:
+    """Where the pictures differ: clearly, and at all."""
     before, after = (Image.open(out / side / f"{name}.png").convert("RGB") for side in ("before", "after"))
     channels = ImageChops.difference(before, after).split()
-    return ImageChops.lighter(ImageChops.lighter(*channels[:2]), channels[2]).point(lambda v: 255 if v > NOISE else 0)
+    most = ImageChops.lighter(ImageChops.lighter(*channels[:2]), channels[2])
+    return tuple(most.point(lambda v, limit=limit: 255 if v > limit else 0) for limit in (NOISE, FAINT))
+
+
+def counts(clear: Image.Image, faint: Image.Image) -> bool:
+    return share(clear) >= LEAST or share(faint) >= WIDE
 
 
 def share(mask: Image.Image) -> float:
@@ -45,22 +52,23 @@ def main() -> int:
     draw(a.old, a.out, a.only)
     masks = {name: changed(a.out, name) for name in a.only}
     # Chrome now and then draws a letter one pixel aside. Draw again what differs: chance does not strike the same place twice.
-    again = [name for name, mask in masks.items() if share(mask) >= LEAST]
+    again = [name for name, mask in masks.items() if counts(*mask)]
     if again:
         draw(a.old, a.out / "again", again)
     lines = []
     for name in again:
-        mask = ImageChops.darker(masks[name], changed(a.out / "again", name))
-        if (part := share(mask)) < LEAST:
+        both = [ImageChops.darker(*pair) for pair in zip(masks[name], changed(a.out / "again", name))]
+        if not counts(*both):
             continue
+        mask = both[0] if share(both[0]) >= LEAST else both[1]
         before, after = (Image.open(a.out / side / f"{name}.png").convert("RGB") for side in ("before", "after"))
         where = Image.composite(Image.new("RGB", after.size, "#ff2d95"), Image.blend(after, Image.new("RGB", after.size), 0.6), mask)
         sheet = Image.new("RGB", (3 * after.width + 20, after.height), "white")
         for i, picture in enumerate((before, after, where)):
             sheet.paste(picture, (i * (after.width + 10), 0))
         sheet.save(a.out / f"changed-{name}.png")
-        lines.append(f"| {name} | {part:.2%} |")
-    text = "\n".join(["| Page | Changed pixels |", "|---|---|", *lines]) if lines else f"No visible changes on {len(a.only)} pages."
+        lines.append(f"| {name} | {share(both[0]):.2%} | {share(both[1]):.2%} |")
+    text = "\n".join(["| Page | Clearly changed | Changed at all |", "|---|---|---|", *lines]) if lines else f"Nothing above the threshold on {len(a.only)} pages."
     print(text)
     if a.summary:
         with a.summary.open("a", encoding="utf-8") as f:

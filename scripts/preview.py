@@ -48,7 +48,11 @@ SHOTS = {  # name: (page, dark, width, height)
     "dark-list": ("#/lovelace/0", True, 500, 420),
     "light-list": ("#/lovelace/0", False, 500, 420),
     "dark-phone": ("#/lovelace/0", True, 400, 850),
+    "dark-solid": ("#/lovelace/0", True, 1300, 900),
+    "light-solid": ("#/lovelace/0", False, 1300, 900),
+    "light-violet": ("#/lovelace/0", False, 1300, 900),
 }
+OWN_THEME = {"dark-solid": "Mozok Solid", "light-solid": "Mozok Solid", "light-violet": "Mozok Violet"}
 APPLY = """(async () => {
   const el = document.querySelector('ha-demo'), dark = %s;
   const themes = {...el.hass.themes, themes: {...el.hass.themes.themes, ...%s}, theme: '%s', darkMode: dark};
@@ -240,7 +244,7 @@ LIST = """(async () => {
 })()"""
 EXTRA["dark-list"] = EXTRA["light-list"] = LIST
 EXTRA["dark-alerts"] = EXTRA["light-alerts"] = ALERTS
-AT_ONCE = 4  # browsers
+AT_ONCE = 2 if os.environ.get("CI") else 4  # browsers
 # The same picture every time: the demo makes up its history at random and around the present moment.
 SAME = """(() => {
   let seed = 7; Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -273,13 +277,20 @@ async def opened(name: str, themes: dict, variant: str, module: str, size: tuple
     # One browser per picture: Chrome does not draw tabs that are in the background.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
         proc = subprocess.Popen([chrome(), "--headless=new", "--remote-debugging-port=0", "--no-first-run", "--accept-lang=en-US",
-                                 f"--user-data-dir={profile}", "about:blank"], stderr=subprocess.DEVNULL)
+                                 "--disable-dev-shm-usage", f"--user-data-dir={profile}", "about:blank"],
+                                stderr=(log := open(Path(profile, "chrome.log"), "wb")))
         try:
             port_file = Path(profile, "DevToolsActivePort")
-            for _ in range(60):
+            for _ in range(240):
                 if port_file.exists() and port_file.read_text().strip():
                     break
+                if proc.poll() is not None:
+                    break
                 await asyncio.sleep(0.25)
+            else:
+                proc.kill()
+            if not port_file.exists():
+                raise RuntimeError("Chrome did not start:\n" + Path(profile, "chrome.log").read_text("utf-8", "replace")[-3000:])
             port = port_file.read_text().split()[0]
             tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list"))
             url = next(t["webSocketDebuggerUrl"] for t in tabs if t["type"] == "page")
@@ -325,10 +336,11 @@ async def opened(name: str, themes: dict, variant: str, module: str, size: tuple
                 await asyncio.to_thread(proc.wait, 5)
             except subprocess.TimeoutExpired:
                 proc.kill()
+            log.close()
 
 
 async def shoot(name: str, out: Path, themes: dict, variant: str, module: str) -> None:
-    async with opened(name, themes, variant, module) as (call, js):
+    async with opened(name, themes, OWN_THEME.get(name, variant), module) as (call, js):
         if name in EXTRA:
             result = await js(EXTRA[name])
             if result is not None:

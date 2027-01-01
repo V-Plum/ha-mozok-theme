@@ -14,14 +14,14 @@ that shows what is on. It follows the look of the app [Mozok](https://github.com
 
 <img src="docs/images/phone.webp" width="300" alt="Dashboard on a phone"> <img src="docs/images/menu.webp" width="300" alt="Sidebar on a phone">
 
-All pictures show the public demo of Home Assistant.
+All pictures show the public demo of Home Assistant, with the theme file and the optional module.
 
 ## What you get
 
 **Six themes**, each with light and dark modes: **Mozok** (glass), **Mozok Solid** (the same without transparency and blur, for
 slower devices) and Mozok in the accents **Teal, Violet, Crimson, Green**.
 
-The project has two parts:
+The project has two parts. *Mozok Solid* keeps the shapes, but none of the light and the living background.
 
 | | Theme file | Optional module |
 |---|---|---|
@@ -49,7 +49,8 @@ folder of your configuration and run the action `frontend.reload_themes`.
 
 ## After installing
 
-Choose **Mozok** in your user profile. If it is not in the list, `configuration.yaml` lacks this line:
+Choose **Mozok** in your user profile. If it is not in the list, `configuration.yaml` lacks the line
+`themes:` under `frontend:`. Add it there and restart; there must be only one `frontend:` in the file:
 
 ```yaml
 frontend:
@@ -62,19 +63,22 @@ The Marketplace installs only the theme file from this repository, the module is
 
 1. Copy `mozok-theme.js` from the [latest release](https://github.com/V-Plum/ha-mozok-theme/releases/latest) to the `www` folder
    of your configuration. If that folder is new, restart Home Assistant.
-2. Add `/local/mozok-theme.js` as a *JavaScript module* in Settings > Dashboards > Resources (three dots, top right; your user
-   needs the advanced mode). Reload the page; on a phone close the app and open it again.
+2. Add `/local/mozok-theme.js` as a *JavaScript module* in Settings > Dashboards > Resources (three dots, top right).
+   Reload the page; on a phone close the app and open it again.
 
 Resources load with the first dashboard. To have the module on every page from the start, and new versions of it without changing
-anything, copy `mozok-theme-loader.js` too and, instead of step 2, add it to `configuration.yaml`. This needs one restart:
+anything, copy `mozok-theme-loader.js` too and, instead of step 2, add it under the `frontend:` you
+already have in `configuration.yaml`. This needs one restart:
 
 ```yaml
 frontend:
+  themes: !include_dir_merge_named themes
   extra_module_url:
     - /local/mozok-theme-loader.js?v=1  # raise the number if this file itself ever changes
 ```
 
-To remove it, delete the resource or that line. Everything then looks and works as Home Assistant does by itself.
+To remove it, delete the resource or that line. What stays is the theme file alone, and sliders work in
+Home Assistant's own way again.
 
 ## What the module changes besides the look
 
