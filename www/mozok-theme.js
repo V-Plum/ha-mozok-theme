@@ -55,6 +55,12 @@ const blocks = {
   // Maps outside cards: the dialog of a person, the choice of a place.
   "more-info-person": `
     ha-map { border-radius: 16px; overflow: hidden; }`,
+  // The dialog keeps room for a scroll bar at one side even without one, so its content is off centre. The reason is a
+  // steady width; this keeps it too, but the bar takes its room from the padding.
+  "ha-more-info-dialog": `
+    .content-wrapper { container-type: inline-size; }
+    .content { scrollbar-gutter: auto; overflow-x: hidden; }
+    .content > * { box-sizing: border-box; width: 100cqi; }`,
   "ha-selector-location": `
     ha-locations-editor { display: block; border-radius: 16px; overflow: hidden; }`,
   // Lies over the text of its row: the soft accent needs something opaque below.
@@ -613,28 +619,35 @@ document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
 const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, shell, header, touch, pressing, motion, alarms, breathing];
-const sheets = new Map();  // component: its style sheets
-for (const [name, css] of parts.flatMap(Object.entries)) {
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(`${WHEN} {${css}}`);
-  sheets.set(name, [...(sheets.get(name) ?? []), sheet]);
-}
-// Lit gives these sheets to every new element of the class; the ones made before get them directly.
-const visit = (root, names) => root.querySelectorAll("*").forEach((el) => {
-  if (!el.shadowRoot) return;
-  if (names.has(el.localName)) {
-    const has = el.shadowRoot.adoptedStyleSheets;
-    const missing = names.get(el.localName).filter((sheet) => !has.includes(sheet));
-    if (missing.length) el.shadowRoot.adoptedStyleSheets = [...has, ...missing];
+if (!window.mozokModule) {  // the module may be loaded twice
+  window.mozokModule = true;
+  const sheets = new Map();  // component: its style sheets
+  for (const [name, css] of parts.flatMap(Object.entries)) {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(`${WHEN} {${css}}`);
+    sheets.set(name, [...(sheets.get(name) ?? []), sheet]);
   }
-  visit(el.shadowRoot, names);
-});
-sheets.forEach((list, name) => customElements.whenDefined(name).then((component) => {
-  component.elementStyles?.push(...list);
-  visit(document, new Map([[name, list]]));
-}));
-// Home Assistant keeps pages it has left and shows them again. One made before this module was loaded is then out of
-// reach above, so look again after every change of page.
-const again = () => [50, 600].forEach((wait) => setTimeout(visit, wait, document, sheets));
-window.addEventListener("location-changed", again);
-window.addEventListener("popstate", again);
+  // Lit gives these sheets to every new element of the class; the ones made before get them directly.
+  const visit = (root, names) => root.querySelectorAll("*").forEach((el) => {
+    if (!el.shadowRoot) return;
+    if (names.has(el.localName)) {
+      const has = el.shadowRoot.adoptedStyleSheets;
+      const missing = names.get(el.localName).filter((sheet) => !has.includes(sheet));
+      if (missing.length) el.shadowRoot.adoptedStyleSheets = [...has, ...missing];
+    }
+    visit(el.shadowRoot, names);
+  });
+  sheets.forEach((list, name) => customElements.whenDefined(name).then((component) => {
+    component.elementStyles?.push(...list);
+    visit(document, new Map([[name, list]]));
+  }));
+  // Home Assistant keeps pages it has left and shows them again. One made before this module was loaded is then out of
+  // reach above, so look again after every change of page.
+  let timers = [];
+  const again = () => {
+    timers.forEach(clearTimeout);
+    timers = [50, 600].map((wait) => setTimeout(visit, wait, document, sheets));
+  };
+  window.addEventListener("location-changed", again);
+  window.addEventListener("popstate", again);
+}
