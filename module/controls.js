@@ -13,7 +13,14 @@ const sliders = {
       --slider-track-bar-border-radius: var(--control-slider-border-radius);
       --slider-size: calc(100% - var(--control-slider-thickness));
     }
-    @container style(--value: 0) { .slider .slider-track-bar:not(.show-handle) { opacity: 0; } }
+    @container style(--value: 0) {
+      .slider:dir(ltr) .slider-track-bar:not(.show-handle),
+      :host([vertical]) .slider .slider-track-bar:not(.show-handle) { opacity: 0; }
+    }
+    /* from right to left Home Assistant counts the other way round */
+    @container style(--value: 1) {
+      :host(:not([vertical])) .slider:dir(rtl) .slider-track-bar:not(.show-handle) { opacity: 0; }
+    }
     .container:has(.slider-track-bar) .tooltip {
       --slider-tooltip-range: calc(100% - var(--control-slider-thickness));
       --slider-tooltip-offset: calc(0.5 * var(--control-slider-thickness));

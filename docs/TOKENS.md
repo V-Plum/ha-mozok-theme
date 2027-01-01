@@ -78,7 +78,7 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Header**: part of the page, without a fill or a line. Dashboards scroll under it, there it turns into glass that
   fades out; other pages get a soft line once they are scrolled. Search fields that stay in place work the same way.
 - **Sidebar**: a floating pane of glass, 8 px wider than the standard one; the current page is a round mark in the accent.
-  It has no blur of its own: nothing scrolls below it, and partial repaints left stripes.
+  It has no blur of its own: partial repaints left stripes. It is denser than a card instead.
 - **Cards that do something** get brighter under the mouse and slightly smaller while pressed. Controls inside a card
   do not press the card.
 - **Movement**: switches end with a small swing, views and dialogs appear softly.

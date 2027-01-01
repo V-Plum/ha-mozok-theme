@@ -107,7 +107,14 @@ const sliders = {
       --slider-track-bar-border-radius: var(--control-slider-border-radius);
       --slider-size: calc(100% - var(--control-slider-thickness));
     }
-    @container style(--value: 0) { .slider .slider-track-bar:not(.show-handle) { opacity: 0; } }
+    @container style(--value: 0) {
+      .slider:dir(ltr) .slider-track-bar:not(.show-handle),
+      :host([vertical]) .slider .slider-track-bar:not(.show-handle) { opacity: 0; }
+    }
+    /* from right to left Home Assistant counts the other way round */
+    @container style(--value: 1) {
+      :host(:not([vertical])) .slider:dir(rtl) .slider-track-bar:not(.show-handle) { opacity: 0; }
+    }
     .container:has(.slider-track-bar) .tooltip {
       --slider-tooltip-range: calc(100% - var(--control-slider-thickness));
       --slider-tooltip-offset: calc(0.5 * var(--control-slider-thickness));
@@ -269,10 +276,10 @@ const LINE = `
       pointer-events: none;`;
 // These pages scroll below the header. Once something is cut off there, a soft line says so.
 const SUBPAGE = `
-    .toolbar { position: relative; background-color: transparent; border-bottom-color: transparent; }
-    .toolbar-content { border-bottom-color: transparent; }
+    .toolbar { position: relative; background-color: transparent; }
     @supports (animation-timeline: scroll()) and (timeline-scope: --mozok-page) {
       :host { timeline-scope: --mozok-page; }
+      .toolbar, .toolbar-content { border-bottom-color: transparent; }
       .content { scroll-timeline: --mozok-page block; }
       .toolbar::after {${LINE}
         opacity: 0;
@@ -283,7 +290,7 @@ const SUBPAGE = `
       @keyframes mozok-line { to { opacity: 1; } }
     }`;
 const BAR = `
-    .top-app-bar { background-color: transparent; }
+    .top-app-bar { background-color: var(--mozok-bar-fill, transparent); }
     .top-app-bar .row, .top-app-bar .sub-row { border-bottom-color: transparent; }
     .top-app-bar.scrolled:not(.pane-header) { box-shadow: none; }
     .top-app-bar:not(.pane-header)::after {${LINE}
@@ -322,6 +329,9 @@ const header = {
     :host { --ha-panel-toolbar-background: transparent; }
     .table-header { border-bottom-color: transparent; }`,
   "ha-top-app-bar-fixed": BAR,
+  // the YAML editor has a colour of its own, with white text on it
+  "hui-editor": `
+    :host { --mozok-bar-fill: var(--app-header-edit-background-color, #455a64); }`,
   "ha-two-pane-top-app-bar-fixed": `${BAR}
     #title { border-inline-end-color: transparent; }
     .scrolled .shadow-container { box-shadow: 0 1px 0 var(--divider-color); }`,
@@ -339,13 +349,17 @@ const header = {
       z-index: -1;
       background-color: var(--app-header-background-color);
       backdrop-filter: var(--app-header-backdrop-filter, none);
-      mask: linear-gradient(#000 calc(100% - 28px), transparent), linear-gradient(90deg, transparent, #000 12px);
+      mask: linear-gradient(#000 calc(100% - 28px), transparent), linear-gradient(var(--mozok-start, 90deg), transparent, #000 12px);
       mask-composite: intersect;
       opacity: 0;
       transition: opacity 180ms ease;
       pointer-events: none;
     }
-    :host([scrolled]) div:not(.edit-mode) > .header::before { opacity: 1; }`,
+    :host(:dir(rtl)) { --mozok-start: -90deg; }
+    div.narrow > .header::before { mask: linear-gradient(#000 calc(100% - 28px), transparent); }
+    /* a view with a background of its own, such as a photo, lies under the header from the start */
+    :host([scrolled]) div:not(.edit-mode) > .header::before,
+    div:not(.edit-mode):has(hui-view-background[style*="--view-background:"]) > .header::before { opacity: 1; }`,
 };
 
 // Menus and lists: lighter than what lies below them. The row under the pointer and the chosen one are rounded patches,
@@ -413,6 +427,8 @@ const menus = {
   // the chosen row is filled from edge to edge, so the highlight is as well
   "ha-automation-add-from-target": `
     ha-list-item-button.selected { --mozok-row-inset: 0px; --mozok-row-radius: 0px; }`,
+  "ha-items-display-editor": `
+    ha-list-item-button.drag-selected { --mozok-row-inset: 0px; }`,
   "ha-panel-todo": `
     ha-list-item-button.selected { --mozok-row-inset: 0px; }`,
   // the tabs above the list are pills like every other choice of one in several
@@ -523,9 +539,9 @@ const shell = {
   "ha-sidebar": `
     :host(:not([narrow])) {
       border-radius: 28px;
-      background: var(--ha-card-background);
-      /* No blur while it stands beside the page: there is nothing to blur, and the browser repaints only a part of it
-         when a card next to it moves, which leaves a stripe. */
+      /* Denser than a card and without blur: the browser repaints only a part of the blur when a card next to it moves,
+         which leaves a stripe. Only a fixed background picture ever lies below. */
+      background: color-mix(in srgb, var(--card-background-color) 60%, var(--ha-card-background));
       box-shadow: var(--ha-card-box-shadow), inset 0 0 0 1px var(--divider-color);
     }
     /* the name stays level with the title of the page */

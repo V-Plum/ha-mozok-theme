@@ -10,9 +10,9 @@ const shell = {
   "ha-sidebar": `
     :host(:not([narrow])) {
       border-radius: 28px;
-      background: var(--ha-card-background);
-      /* No blur while it stands beside the page: there is nothing to blur, and the browser repaints only a part of it
-         when a card next to it moves, which leaves a stripe. */
+      /* Denser than a card and without blur: the browser repaints only a part of the blur when a card next to it moves,
+         which leaves a stripe. Only a fixed background picture ever lies below. */
+      background: color-mix(in srgb, var(--card-background-color) 60%, var(--ha-card-background));
       box-shadow: var(--ha-card-box-shadow), inset 0 0 0 1px var(--divider-color);
     }
     /* the name stays level with the title of the page */

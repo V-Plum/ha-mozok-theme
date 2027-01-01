@@ -9,10 +9,10 @@ const LINE = `
       pointer-events: none;`;
 // These pages scroll below the header. Once something is cut off there, a soft line says so.
 const SUBPAGE = `
-    .toolbar { position: relative; background-color: transparent; border-bottom-color: transparent; }
-    .toolbar-content { border-bottom-color: transparent; }
+    .toolbar { position: relative; background-color: transparent; }
     @supports (animation-timeline: scroll()) and (timeline-scope: --mozok-page) {
       :host { timeline-scope: --mozok-page; }
+      .toolbar, .toolbar-content { border-bottom-color: transparent; }
       .content { scroll-timeline: --mozok-page block; }
       .toolbar::after {${LINE}
         opacity: 0;
@@ -23,7 +23,7 @@ const SUBPAGE = `
       @keyframes mozok-line { to { opacity: 1; } }
     }`;
 const BAR = `
-    .top-app-bar { background-color: transparent; }
+    .top-app-bar { background-color: var(--mozok-bar-fill, transparent); }
     .top-app-bar .row, .top-app-bar .sub-row { border-bottom-color: transparent; }
     .top-app-bar.scrolled:not(.pane-header) { box-shadow: none; }
     .top-app-bar:not(.pane-header)::after {${LINE}
@@ -62,6 +62,9 @@ const header = {
     :host { --ha-panel-toolbar-background: transparent; }
     .table-header { border-bottom-color: transparent; }`,
   "ha-top-app-bar-fixed": BAR,
+  // the YAML editor has a colour of its own, with white text on it
+  "hui-editor": `
+    :host { --mozok-bar-fill: var(--app-header-edit-background-color, #455a64); }`,
   "ha-two-pane-top-app-bar-fixed": `${BAR}
     #title { border-inline-end-color: transparent; }
     .scrolled .shadow-container { box-shadow: 0 1px 0 var(--divider-color); }`,
@@ -79,11 +82,15 @@ const header = {
       z-index: -1;
       background-color: var(--app-header-background-color);
       backdrop-filter: var(--app-header-backdrop-filter, none);
-      mask: linear-gradient(#000 calc(100% - 28px), transparent), linear-gradient(90deg, transparent, #000 12px);
+      mask: linear-gradient(#000 calc(100% - 28px), transparent), linear-gradient(var(--mozok-start, 90deg), transparent, #000 12px);
       mask-composite: intersect;
       opacity: 0;
       transition: opacity 180ms ease;
       pointer-events: none;
     }
-    :host([scrolled]) div:not(.edit-mode) > .header::before { opacity: 1; }`,
+    :host(:dir(rtl)) { --mozok-start: -90deg; }
+    div.narrow > .header::before { mask: linear-gradient(#000 calc(100% - 28px), transparent); }
+    /* a view with a background of its own, such as a photo, lies under the header from the start */
+    :host([scrolled]) div:not(.edit-mode) > .header::before,
+    div:not(.edit-mode):has(hui-view-background[style*="--view-background:"]) > .header::before { opacity: 1; }`,
 };
