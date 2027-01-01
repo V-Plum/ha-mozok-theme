@@ -39,5 +39,7 @@ def surfaces(t: dict, glass: bool) -> dict[str, dict[str, str]]:
             "ha-dialog-surface-backdrop-filter": blur,
             "ha-dialog-scrim-backdrop-filter": "none",
             "dialog-box-shadow": f"{edge}, {t['shadow_l']}",
+            # for the module: light around what is on, measured or alarming
+            "mozok-halo": "1" if glass else "0",
         },
     }

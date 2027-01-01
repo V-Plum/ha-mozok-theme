@@ -65,6 +65,7 @@ Mozok:
       ha-dialog-surface-backdrop-filter: "blur(32px) saturate(1.5)"
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 64px rgba(16, 24, 40, 0.22)"
+      mozok-halo: "1"
       # Accent
       primary-color: "#337ab0"
       text-primary-color: "#ffffff"
@@ -217,6 +218,7 @@ Mozok:
       ha-dialog-surface-backdrop-filter: "blur(32px) saturate(1.5)"
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55)"
+      mozok-halo: "1"
       # Accent
       primary-color: "#7fc5ff"
       text-primary-color: "#0b1014"
@@ -421,6 +423,7 @@ Mozok Solid:
       ha-dialog-surface-backdrop-filter: "none"
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 64px rgba(16, 24, 40, 0.22)"
+      mozok-halo: "0"
       # Accent
       primary-color: "#337ab0"
       text-primary-color: "#ffffff"
@@ -573,6 +576,7 @@ Mozok Solid:
       ha-dialog-surface-backdrop-filter: "none"
       ha-dialog-scrim-backdrop-filter: "none"
       dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55)"
+      mozok-halo: "0"
       # Accent
       primary-color: "#7fc5ff"
       text-primary-color: "#0b1014"
