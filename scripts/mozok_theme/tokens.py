@@ -6,7 +6,8 @@ derives --rgb-* variables and palettes from hex values only.
 
 HUE = 245
 # the other accents Mozok offers in its settings (lib/prefs.svelte.ts): every one is a theme of its own here
-ACCENTS = {"Teal": 178, "Violet": 295, "Crimson": 5, "Amber": 65, "Green": 145}
+ACCENTS = {"Teal": 178, "Violet": 295, "Crimson": 5, "Green": 145}
+LEFT_OUT = {"Amber": 65}  # almost the warning colour: a lamp that is on would look like a problem
 BLUR = "blur(32px) saturate(1.5)"
 
 LIGHT = {

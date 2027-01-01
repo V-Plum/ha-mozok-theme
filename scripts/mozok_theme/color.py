@@ -32,6 +32,13 @@ def oklch(l: float, c: float, h: float) -> str:
     return to_hex(255 * _encode(min(max(v, 0), 1)) for v in rgb)
 
 
+def distance(a: tuple, b: tuple) -> float:
+    """How different two OKLCH colours look: 100 times their distance in OKLab, about 2 is just visible."""
+    (l1, c1, h1), (l2, c2, h2) = a, b
+    return 100 * math.hypot(l1 - l2, math.dist((c1 * math.cos(math.radians(h1)), c1 * math.sin(math.radians(h1))),
+                                               (c2 * math.cos(math.radians(h2)), c2 * math.sin(math.radians(h2)))))
+
+
 def blend(top: str, alpha: float, under: str) -> str:
     return to_hex(t * alpha + u * (1 - alpha) for t, u in zip(to_rgb(top), to_rgb(under)))
 
