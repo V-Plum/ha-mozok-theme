@@ -830,13 +830,13 @@ for (const name of ["--mozok-x", "--mozok-y"]) {
   try { CSS.registerProperty({ name, syntax: "<length>", inherits: false, initialValue: "0px" }); } catch { /* done before */ }
 }
 const markEdge = mark("data-mozok-edge");
-let edgeFrame = 0, edged = null, free = false, overflow = "";
-// Asked again at every move: a list can grow under the mouse, and it has to stay scrollable. 2px are the ring itself.
+let edgeFrame = 0, edged = null, free = false, overflow = "", ring = 1;
+// Asked again at every move: a list can grow under the mouse, and it has to stay scrollable. The ring itself does not count.
 const fitEdge = (card) => {
-  const scrolls = /auto|scroll/.test(overflow)
-    && (card.scrollHeight > card.clientHeight + 2 || card.scrollWidth > card.clientWidth + 2);
+  const scrolls = /scroll/.test(overflow) || (/auto/.test(overflow)
+    && (card.scrollHeight > card.clientHeight + ring || card.scrollWidth > card.clientWidth + ring));
   card.toggleAttribute("data-mozok-scrolls", scrolls);
-  card.toggleAttribute("data-mozok-clips", !scrolls && /^(hidden|auto|scroll)/.test(overflow));
+  card.toggleAttribute("data-mozok-clips", !scrolls && /^(hidden|auto)/.test(overflow));
 };
 on(["pointermove"], (e) => {
   if (e.pointerType !== "mouse" || edgeFrame || !alive) return;
@@ -847,7 +847,9 @@ on(["pointermove"], (e) => {
       // and a heading is a card without an edge
       free = !!card && getComputedStyle(card, "::after").content === "none" && getComputedStyle(card).borderTopWidth !== "0px";
       if (free) {
-        overflow = getComputedStyle(card).overflow;
+        const style = getComputedStyle(card);
+        overflow = style.overflow;
+        ring = parseFloat(style.borderTopWidth) + 1;
         fitEdge(card);
       }
       markEdge(free ? card : null);
@@ -859,7 +861,12 @@ on(["pointermove"], (e) => {
     card.style.setProperty("--mozok-y", `${Math.round(e.clientY - top)}px`);
   });
 });
-document.documentElement.addEventListener("pointerleave", () => { markEdge(null); edged = null; });
+document.documentElement.addEventListener("pointerleave", () => {
+  cancelAnimationFrame(edgeFrame);
+  edgeFrame = 0;
+  markEdge(null);
+  edged = null;
+});
 
 // The theme shows how the home lives: the light behind the glass follows the sun, a reading that has just changed lights
 // up, fans turn, heating and cooling can be seen.
