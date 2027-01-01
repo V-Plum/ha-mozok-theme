@@ -1,0 +1,132 @@
+"""Mozok token -> Home Assistant variable. The reasons are in docs/TOKENS.md."""
+from .color import blend, contrast, oklch, palette
+
+# The same in both modes: references only, so they follow the mode's colours.
+COMMON = {
+    "State: colour means state, selection or action": {
+        "state-active-color": "var(--primary-color)",
+        "state-inactive-color": "var(--mozok-unknown)",
+        "state-unavailable-color": "var(--disabled-text-color)",
+        "state-light-active-color": "var(--primary-color)",
+        "state-switch-active-color": "var(--primary-color)",
+        "state-binary_sensor-active-color": "var(--primary-color)",
+        "state-cover-active-color": "var(--primary-color)",
+        "state-fan-active-color": "var(--primary-color)",
+        "state-media_player-active-color": "var(--primary-color)",
+        "state-icon-color": "var(--secondary-text-color)",
+        "history-unknown-color": "var(--mozok-unknown)",
+    },
+    "Header and sidebar": {
+        "app-header-background-color": "var(--primary-background-color)",
+        "app-header-text-color": "var(--primary-text-color)",
+        "app-header-border-bottom": "1px solid var(--divider-color)",
+        "sidebar-background-color": "var(--card-background-color)",
+        "sidebar-text-color": "var(--primary-text-color)",
+        "sidebar-icon-color": "var(--secondary-text-color)",
+        "sidebar-selected-text-color": "var(--ha-color-text-link)",
+        "sidebar-selected-icon-color": "var(--primary-color)",
+    },
+    "Accent buttons": {
+        "ha-color-fill-primary-loud-resting": "var(--primary-color)",
+        "ha-color-fill-primary-loud-active": "var(--primary-color)",
+        "ha-color-on-primary-loud": "var(--text-primary-color)",
+        "ha-color-focus": "var(--primary-color)",
+    },
+}
+
+# Lightness of Home Assistant's neutral steps, re-tinted to Mozok's cool grey.
+NEUTRAL_L = {5: .20, 10: .25, 20: .33, 30: .41, 40: .50, 50: .58, 60: .67, 70: .75, 80: .85, 90: .93, 95: .965}
+
+
+def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
+    """Sections of variables for one mode."""
+    accent, ok, warn, crit, unknown = (oklch(*t[k]) for k in ("accent", "ok", "warn", "crit", "unknown"))
+    card = blend(t["surface"], t["a2"], t["base"])
+    dialog = blend(t["surface"], t["a3"], t["base"])
+    raised = blend(f"#{'ffffff' if dark else '141e32'}", 0.06 if dark else 0.05, card)
+    l, c, h = t["accent"]
+    ink = t["ink"]
+    v1, v2, v3 = t["viz"]
+    loud = {}
+    for name, key in (("danger", "crit"), ("warning", "warn"), ("success", "ok")):
+        colour = oklch(*t[key])
+        loud[f"ha-color-fill-{name}-loud-resting"] = colour
+        loud[f"ha-color-fill-{name}-loud-active"] = colour
+        loud[f"ha-color-fill-{name}-loud-hover"] = oklch(t[key][0] + (0.04 if dark else -0.04), *t[key][1:])
+        loud[f"ha-color-on-{name}-loud"] = max(("#ffffff", "#0b1014"), key=lambda ink_: contrast(ink_, colour))
+    return {
+        "Accent": {
+            "primary-color": accent,
+            "text-primary-color": t["on_accent"],
+            "light-primary-color": blend(accent, 0.24, card),
+            "text-light-primary-color": t["text"],
+            "dark-primary-color": oklch(l - 0.08, c, h),
+            "darker-primary-color": oklch(l - 0.16, c, h),
+            "accent-color": accent,
+            "text-accent-color": t["on_accent"],
+            "ha-color-fill-primary-loud-hover": oklch(l + (0.04 if dark else -0.04), c, h),
+        },
+        "State": {
+            "success-color": ok,
+            "warning-color": warn,
+            "error-color": crit,
+            "info-color": accent,
+            "mozok-unknown": unknown,
+            "green-color": ok,
+            "orange-color": warn,
+            "amber-color": warn,
+            "red-color": crit,
+            "blue-color": v1,
+            "teal-color": v3,
+            "deep-orange-color": v2,
+            "grey-color": unknown,
+        },
+        "Text": {
+            "primary-text-color": t["text"],
+            "secondary-text-color": t["muted"],
+            "disabled-text-color": t["faint"],
+            "ha-color-text-primary": t["text"],
+            "ha-color-text-secondary": t["muted"],
+            "ha-color-text-disabled": t["faint"],
+            # the light accent is 4.3:1 on the window, a shade darker passes as text
+            "ha-color-text-link": accent if dark else oklch(l - 0.03, c, h),
+        },
+        "Surfaces: window, card, dialog": {
+            "primary-background-color": t["base"],
+            "secondary-background-color": raised,
+            "card-background-color": card,
+            "ha-card-background": card,
+            "clear-background-color": t["base"],
+            "ha-dialog-surface-background": dialog,
+            "ha-color-surface-default": card,
+            "ha-color-surface-low": t["base"],
+            "mdc-dialog-scrim-color": t["scrim"],
+        },
+        "Lines and fields": {
+            "divider-color": t["line"],
+            "outline-color": f"rgba({ink}, 0.14)",
+            "outline-hover-color": f"rgba({ink}, 0.28)",
+            "ha-card-border-color": t["line"],
+            "scrollbar-thumb-color": f"rgba({ink}, 0.2)",
+            "slider-track-color": f"rgba({ink}, 0.14)",
+            "input-fill-color": t["hover"],
+            "input-ink-color": t["text"],
+            "input-label-ink-color": t["muted"],
+            "input-dropdown-icon-color": t["muted"],
+            "input-idle-line-color": f"rgba({ink}, 0.3)",
+            "ha-color-form-background": raised,
+            "ha-color-form-background-hover": blend(t["text"], 0.05, raised),
+        },
+        "Charts: the first three series are the ones Mozok uses": {
+            "graph-color-1": v1,
+            "graph-color-2": v2,
+            "graph-color-3": v3,
+        },
+        "Solid state buttons": loud,
+        "Palettes": {
+            **{f"ha-color-{n}-{s:02}": x
+               for n, k in (("primary", "accent"), ("green", "ok"), ("orange", "warn"), ("red", "crit"))
+               for s, x in palette(*t[k][1:]).items()},
+            **{f"ha-color-neutral-{s:02}": oklch(x, 0.012, 255) for s, x in NEUTRAL_L.items()},
+        },
+    }

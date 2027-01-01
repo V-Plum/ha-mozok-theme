@@ -3,7 +3,8 @@
 A Home Assistant theme that follows the look of [Mozok](https://github.com/V-Plum/mozok) ("Quiet Glass"):
 the same colours, corner radii, transparency, visual elements and, where Home Assistant allows it, motion.
 
-**Status:** just started, there is no theme file to install yet.
+**Status:** in development. `themes/mozok.yaml` has the colours for light and dark modes; transparency, corner
+radii, fonts and motion are next. No release yet.
 
 ## Goals
 
@@ -22,6 +23,18 @@ the same colours, corner radii, transparency, visual elements and, where Home As
 ## Source of the style
 
 In the Mozok repository: `app/src/app.css` (tokens) and `docs/DESIGN.md` (rules). When they disagree, `app.css` wins.
+
+## Development
+
+`themes/mozok.yaml` is generated, do not edit it by hand.
+
+```
+python scripts/build.py             # build the theme and check the contrast
+python scripts/build.py --check     # only check that the file is up to date
+python scripts/preview.py <folder>  # screenshots on the public Home Assistant demo
+```
+
+How the tokens map to Home Assistant variables, and why: [docs/TOKENS.md](docs/TOKENS.md).
 
 ## License
 
