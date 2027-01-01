@@ -434,6 +434,8 @@ const energyGlow = glowing({
     }`)}`,
 });
 
+// two chevrons in a grey that can be seen on light and dark fields
+const ARROWS = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 24" fill="none" stroke="#7d8796" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9 8 5.5 11.5 9M4.5 15 8 18.5 11.5 15"/></svg>')}")`;
 // Fields as in Mozok: a quiet surface with a hairline, radius 12, no line below.
 const fields = {
   "ha-input": `
@@ -494,6 +496,23 @@ const fields = {
       --ha-combo-box-item-two-line-min-height: 48px;
       --ha-combo-box-item-padding-inline-start: 14px;
     }`,
+  // The arrows of a number field and the swatch of a colour field come from the browser: its own background, sharp corners.
+  "wa-input": `
+    @media (hover: hover) {  /* phones have no arrows */
+      input[type="number"]::-webkit-inner-spin-button {
+        appearance: none;
+        width: 16px;
+        height: 24px;
+        margin-inline-start: 4px;
+        cursor: pointer;
+        opacity: 0;
+        background: ${ARROWS} center / 16px 24px no-repeat;
+      }
+      input[type="number"]:is(:hover, :focus)::-webkit-inner-spin-button { opacity: 1; }
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 4px 0 2px; }
+    input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 6px; }
+    input[type="color"]::-moz-color-swatch { border: 0; border-radius: 6px; }`,
   "ha-base-time-input": `
     .time-input-wrap {
       border-radius: 12px;
