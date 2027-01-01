@@ -2,6 +2,8 @@
 from .color import blend, oklch, to_rgb
 from .tokens import BLUR, HUE
 
+SCRIM = 0.32  # how dark Home Assistant makes the page behind a dialog
+
 
 def _rgba(hex_: str, alpha: float) -> str:
     return f"rgba({', '.join(map(str, to_rgb(hex_)))}, {round(alpha, 3)})"
@@ -36,6 +38,8 @@ def surfaces(t: dict, glass: bool) -> dict[str, dict[str, str]]:
             "ha-card-backdrop-filter": blur,
             "ha-card-box-shadow": f"{edge}, {t['shadow']}",
             "ha-dialog-surface-background": layer(t["a3"]),
+            # sticky bars at the bottom of dialogs, content scrolls under them: the colour of the dialog, but opaque
+            "mdc-theme-surface": blend(t["surface"], t["a3"], blend("#000000", SCRIM, t["base"]) if glass else t["base"]),
             "ha-dialog-surface-backdrop-filter": blur,
             "ha-dialog-scrim-backdrop-filter": "none",
             "dialog-box-shadow": f"{edge}, {t['shadow_l']}",
