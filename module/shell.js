@@ -11,7 +11,8 @@ const shell = {
     :host(:not([narrow])) {
       border-radius: 28px;
       background: var(--ha-card-background);
-      backdrop-filter: var(--ha-card-backdrop-filter);
+      /* No blur while it stands beside the page: there is nothing to blur, and the browser repaints only a part of it
+         when a card next to it moves, which leaves a stripe. */
       box-shadow: var(--ha-card-box-shadow), inset 0 0 0 1px var(--divider-color);
     }
     /* the name stays level with the title of the page */

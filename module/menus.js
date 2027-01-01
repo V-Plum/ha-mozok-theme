@@ -6,8 +6,37 @@ const MENU = `
       --wa-color-neutral-fill-normal: color-mix(in srgb, var(--primary-text-color) 11%, transparent);
       --wa-border-radius-m: 16px;
       --wa-border-radius-s: 12px;`;
-const ROW_BOX = `
-    ha-list-item-button { --mozok-row-inset: 0px; --mozok-row-radius: var(--ha-border-radius-lg); }`;
+// Rows of settings lists run from edge to edge. Only the highlight moves away from the edges: the text stays, and the
+// whole row still takes the click. The focus mark is a layer of its own, as the row itself cannot be smaller.
+const ROW = `
+    :host { --ha-list-item-focus-radius: var(--mozok-row-radius, 18px); }
+    ha-ripple { inset: var(--mozok-row-inset, 4px); border-radius: var(--mozok-row-radius, 18px); }
+    :host(:focus-visible) .base, :host([active]:not([disabled])) .base {
+      background-color: transparent;
+      outline-color: transparent;
+      animation: none;
+    }
+    :host(:focus-visible) .base::before, :host([active]:not([disabled])) .base::before {
+      content: "";
+      position: absolute;
+      inset: var(--mozok-row-inset, 4px);
+      border-radius: var(--mozok-row-radius, 18px);
+      background-color: var(--ha-list-item-focus-background);
+      z-index: -2;
+      pointer-events: none;
+    }
+    :host([active]:not([disabled])) .base::before {
+      background-color: var(--ha-list-item-active-background, var(--ha-list-item-focus-background));
+    }
+    :host(:focus-visible) .base::before {
+      outline: var(--ha-list-item-focus-width) solid var(--ha-color-focus);
+      outline-offset: var(--ha-list-item-focus-offset);
+    }
+    /* rows without padding at the sides: the text begins right at the edge */
+    @container style(--ha-row-item-padding-inline: 0) {
+      ha-ripple, :host .base::before { inset-inline: 0 !important; border-radius: 12px !important; }
+    }`;
+const ROW_BOX = `ha-list-item-button { --mozok-row-inset: 0px; --mozok-row-radius: var(--ha-border-radius-lg); }`;
 const menus = {
   "ha-dropdown": `
     :host {${MENU} }
@@ -22,14 +51,23 @@ const menus = {
     :host([selected]) #details, :host(.selected) #details { color: var(--primary-text-color); }
     #icon ::slotted(*) { color: var(--secondary-text-color); }
     :host([selected]) #icon ::slotted(*) { color: var(--primary-color); }`,
-  // Rows of settings lists run from edge to edge. Only the highlight moves away from the edges, the text stays.
-  "ha-list-item-button": `
-    :host { --ha-list-item-focus-radius: var(--mozok-row-radius, 18px); }
-    ha-ripple, .control::before { inset: var(--mozok-row-inset, 4px); border-radius: var(--mozok-row-radius, 18px); }`,
+  "ha-list-item-button": ROW,
+  // these two extend it, and every class has style sheets of its own
+  "ha-media-player-browse-list-item": ROW,
+  "ha-integration-list-item": `${ROW}
+    :host([card]) { --mozok-row-inset: 0px; --mozok-row-radius: var(--ha-border-radius-lg); }`,
   // rows that are rounded boxes themselves
-  "ha-domain-integrations": ROW_BOX,
+  "ha-domain-integrations": `
+    :host([boxed]) ${ROW_BOX}`,
   "ha-automation-add-items": ROW_BOX,
-  "hui-map-overview": ROW_BOX,
+  // the chosen row is filled from edge to edge, so the highlight is as well
+  "ha-automation-add-from-target": `
+    ha-list-item-button.selected { --mozok-row-inset: 0px; --mozok-row-radius: 0px; }`,
+  "ha-panel-todo": `
+    ha-list-item-button.selected { --mozok-row-inset: 0px; }`,
+  // the tabs above the list are pills like every other choice of one in several
+  "hui-map-overview": `${ROW_BOX}
+    .tabs, .tabs .pill, .tabs button { border-radius: var(--ha-border-radius-pill); }`,
   "ha-list-item-option": `
     :host([appearance="line"]) .base { border-radius: 12px; }
     :host([appearance="line"][selected]:not([disabled])) { color: var(--primary-text-color); }`,
