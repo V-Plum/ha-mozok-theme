@@ -113,7 +113,7 @@ def problems(frontend: Path | None) -> list[str]:
                             found.append(f"{theme}, {m}: on-primary-{kind} on {fill} over {under} is {ratio:.2f}, needs 4.5")
             if theme in HUES:
                 spots = [s for hue in (HUES[theme], *SKY) for s in glow_colours(tokens.tinted(MODES[m][0], hue))]
-                spots.append((oklch(0.7, 0.165, 22), MODES[m][0]["glow"]))  # an alarm
+                spots.append((oklch(0.72, 0.165, 22), MODES[m][0]["glow"]))  # an alarm
                 for colour, alpha in spots:
                     page = blend(colour, alpha, v["primary-background-color"])
                     for text, bg, least in GLOW_PAIRS:

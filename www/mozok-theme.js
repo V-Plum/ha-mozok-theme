@@ -862,7 +862,7 @@ function sky(states) {
   const low = share(1.3 - Math.abs(height - 1) / 7), night = share((-height - 3) / 6);
   return [0, 1].map((i) => {
     const base = `var(--mozok-sky-${i + 1})`;
-    if (alarm) return `oklch(from ${base} l 0.165 22)`;
+    if (alarm) return `oklch(from ${base} calc(l + 0.02) 0.165 22)`;
     const dark = night ? turned(base, HUES.night[i], night) : base;
     return low ? `color-mix(in oklab, ${dark}, oklch(from ${base} l c ${HUES[sun.rising ? "dawn" : "dusk"][i]}) ${low}%)` : dark;
   });
@@ -885,7 +885,7 @@ if (!window.mozokModule && CSS.supports("color", "oklch(from red l c 65)")) {
 // A reading lights up when it changes, at most twice a minute: power meters change every few seconds.
 const seen = new WeakMap();
 const shine = (host, state, target) => {
-  if (!state || Number.isNaN(Number.parseFloat(state.state))) return;
+  if (!state || state.state === "" || Number.isNaN(Number(state.state))) return;
   const last = seen.get(host);
   const same = last?.id === state.entity_id;
   if (same && last.state === state.state) return;
@@ -895,7 +895,7 @@ const shine = (host, state, target) => {
   if (due) target()?.animate([{ color: "var(--primary-color)", textShadow: "0 0 14px var(--primary-color)" }, {}], { duration: 1600, easing: "ease-out" });
 };
 after("state-display", (el) => shine(el, el.stateObj, () => el));
-after("hui-sensor-entity-row", (row) => shine(row, row.hass?.states[row._config?.entity], () => row.shadowRoot.querySelector("hui-generic-entity-row > *")));
+after("hui-sensor-entity-row", (row) => shine(row, row.hass?.states[row._config?.entity], () => row.shadowRoot.querySelector("hui-generic-entity-row")?.shadowRoot.querySelector(".state")));
 after("hui-entity-card", (card) => shine(card, card.hass?.states[card._config?.entity], () => card.shadowRoot.querySelector(".value")));
 
 after("hui-tile-card", (card) => {
