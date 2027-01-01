@@ -24,6 +24,14 @@ and **Mozok Solid** (the same without transparency and blur, for slower devices)
 
 In the Mozok repository: `app/src/app.css` (tokens) and `docs/DESIGN.md` (rules). When they disagree, `app.css` wins.
 
+## Installation
+
+1. Copy `themes/mozok.yaml` to the `themes` folder of your Home Assistant configuration and run the action
+   `frontend.reload_themes`. The configuration needs `frontend: themes: !include_dir_merge_named themes`.
+2. Optional, for nicer fields and the right font in dialogs: copy `www/mozok-theme.js` to `www`, then add
+   `/local/mozok-theme.js` as a *JavaScript module* in Settings > Dashboards > Resources.
+3. Choose **Mozok** in your user profile.
+
 ## Development
 
 `themes/mozok.yaml` is generated, do not edit it by hand.

@@ -31,6 +31,8 @@ Mozok:
   ha-color-fill-primary-loud-active: "var(--primary-color)"
   ha-color-on-primary-loud: "var(--text-primary-color)"
   ha-color-focus: "var(--primary-color)"
+  # Switches on www/mozok-theme.js, the optional module
+  mozok-module: "1"
   # Shape: cards 22, dialogs 28, small things 12, controls are pills
   ha-card-border-radius: "22px"
   ha-dialog-border-radius: "28px"
@@ -41,6 +43,7 @@ Mozok:
   ha-border-radius-xl: "18px"
   ha-border-radius-2xl: "22px"
   ha-border-radius-3xl: "28px"
+  ha-border-radius-6xl: "var(--ha-border-radius-pill)"
   # Font: the system one, as in Mozok
   ha-font-family-body: "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"
   ha-font-family-heading: "'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif"
@@ -113,8 +116,8 @@ Mozok:
       input-label-ink-color: "#566070"
       input-dropdown-icon-color: "#566070"
       input-idle-line-color: "rgba(20, 30, 50, 0.3)"
-      ha-color-form-background: "#eff1f3"
-      ha-color-form-background-hover: "#e4e6e8"
+      ha-color-form-background: "rgba(20, 30, 50, 0.05)"
+      ha-color-form-background-hover: "rgba(20, 30, 50, 0.08)"
       # Charts: the first three series are the ones Mozok uses
       graph-color-1: "#257de0"
       graph-color-2: "#f47230"
@@ -254,8 +257,8 @@ Mozok:
       input-label-ink-color: "#a3acba"
       input-dropdown-icon-color: "#a3acba"
       input-idle-line-color: "rgba(255, 255, 255, 0.3)"
-      ha-color-form-background: "#272b2d"
-      ha-color-form-background-hover: "#313537"
+      ha-color-form-background: "rgba(255, 255, 255, 0.06)"
+      ha-color-form-background-hover: "rgba(255, 255, 255, 0.1)"
       # Charts: the first three series are the ones Mozok uses
       graph-color-1: "#338ced"
       graph-color-2: "#e76624"
@@ -361,6 +364,8 @@ Mozok Solid:
   ha-color-fill-primary-loud-active: "var(--primary-color)"
   ha-color-on-primary-loud: "var(--text-primary-color)"
   ha-color-focus: "var(--primary-color)"
+  # Switches on www/mozok-theme.js, the optional module
+  mozok-module: "1"
   # Shape: cards 22, dialogs 28, small things 12, controls are pills
   ha-card-border-radius: "22px"
   ha-dialog-border-radius: "28px"
@@ -371,6 +376,7 @@ Mozok Solid:
   ha-border-radius-xl: "18px"
   ha-border-radius-2xl: "22px"
   ha-border-radius-3xl: "28px"
+  ha-border-radius-6xl: "var(--ha-border-radius-pill)"
   # Font: the system one, as in Mozok
   ha-font-family-body: "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"
   ha-font-family-heading: "'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif"
@@ -443,8 +449,8 @@ Mozok Solid:
       input-label-ink-color: "#566070"
       input-dropdown-icon-color: "#566070"
       input-idle-line-color: "rgba(20, 30, 50, 0.3)"
-      ha-color-form-background: "#eff1f3"
-      ha-color-form-background-hover: "#e4e6e8"
+      ha-color-form-background: "rgba(20, 30, 50, 0.05)"
+      ha-color-form-background-hover: "rgba(20, 30, 50, 0.08)"
       # Charts: the first three series are the ones Mozok uses
       graph-color-1: "#257de0"
       graph-color-2: "#f47230"
@@ -584,8 +590,8 @@ Mozok Solid:
       input-label-ink-color: "#a3acba"
       input-dropdown-icon-color: "#a3acba"
       input-idle-line-color: "rgba(255, 255, 255, 0.3)"
-      ha-color-form-background: "#272b2d"
-      ha-color-form-background-hover: "#313537"
+      ha-color-form-background: "rgba(255, 255, 255, 0.06)"
+      ha-color-form-background-hover: "rgba(255, 255, 255, 0.1)"
       # Charts: the first three series are the ones Mozok uses
       graph-color-1: "#338ced"
       graph-color-2: "#e76624"
