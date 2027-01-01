@@ -30,8 +30,14 @@ In the Mozok repository: `app/src/app.css` (tokens) and `docs/DESIGN.md` (rules)
    `frontend.reload_themes`. The configuration needs `frontend: themes: !include_dir_merge_named themes`.
 2. Optional, for the floating sidebar, nicer fields, menus, sliders and gauges, movement, and the right font in dialogs: copy `www/mozok-theme.js` to `www`, then add
    `/local/mozok-theme.js` as a *JavaScript module* in Settings > Dashboards > Resources.
-   Resources load with the first dashboard; to have the module on every page from the start, use
-   `frontend: extra_module_url: [/local/mozok-theme.js]` instead (needs a restart).
+   Resources load with the first dashboard. To have the module on every page from the start, also copy
+   `www/mozok-theme-loader.js` and add it to `configuration.yaml` (needs one restart; later updates of the theme do not):
+
+   ```yaml
+   frontend:
+     extra_module_url:
+       - /local/mozok-theme-loader.js?v=1  # raise the number if this file itself ever changes
+   ```
 3. Choose **Mozok** in your user profile.
 
 ## Development
