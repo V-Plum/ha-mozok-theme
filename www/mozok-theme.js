@@ -36,7 +36,7 @@ const fields = {
     :host([appearance="material"][type="color"]) wa-input::part(label),
     :host([appearance="material"]:focus-within) wa-input::part(label) { padding-top: 8px; }
     :host([appearance="material"]) wa-input::part(input) { min-width: 0; }
-    :host([appearance="material"]) wa-input::part(end) { margin-inline-start: 8px; }`,
+    :host([appearance="material"]) wa-input::part(end) { margin-inline-start: var(--mozok-field-end-gap, 8px); }`,
   "ha-picker-field": `
     .field {
       border-radius: var(--mozok-field-radius, 12px);
@@ -66,6 +66,7 @@ const fields = {
       --mozok-field-background: transparent;
       --mozok-field-ring: none;
       --mozok-field-focus-ring: none;
+      --mozok-field-end-gap: 0px;
     }
     ha-input { height: 48px; width: 46px; }
     ha-select { margin-inline-end: 0; }
@@ -108,9 +109,12 @@ const sliders = {
 const switches = {
   "ha-control-switch": `
     .switch:not([checked]) .button {
-      background-color: color-mix(in srgb, var(--primary-text-color) 16%, transparent);
-      color: var(--secondary-text-color);
+      background-color: var(--mozok-switch-off, color-mix(in srgb, var(--primary-text-color) 16%, transparent));
+      color: var(--mozok-switch-off-ink, var(--secondary-text-color));
     }`,
+  // For a lock "off" means unlocked or jammed: that must stay loud.
+  "ha-state-control-lock-toggle": `
+    ha-control-switch { --mozok-switch-off: var(--control-switch-off-color); --mozok-switch-off-ink: white; }`,
 };
 
 // A player without a cover is a card like all others, with a touch of the accent while it is on, not a solid slab.
@@ -123,6 +127,9 @@ const players = {
     .background.no-image .no-img, .background.off .no-img { background-color: transparent !important; opacity: 0.35; }
     .background.unavailable .no-img { opacity: 0; }
     .player.no-image, .player.off { color: var(--primary-text-color) !important; }`,
+  // The line of a song title is as high as Roboto needs, other fonts lose the bottom of "g".
+  "hui-marquee": `
+    :host { height: 1.4em; }`,
 };
 
 // Round ends of the scale. Every stroke has a butt end set in place, hence !important. The last level ends with a tiny
@@ -204,12 +211,20 @@ const activity = {
     .date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`,
 };
 
+// Alerting cards are tinted with up to 30 % of their colour, muted text would be too weak there.
+const alerts = {
+  "hui-alert-card": `
+    ha-card { --ha-tile-info-secondary-color: var(--primary-text-color); }`,
+  "hui-home-summary-card": `
+    ha-card.alert { --ha-tile-info-secondary-color: var(--primary-text-color); }`,
+};
+
 // Dialogs hang on <body>, where Home Assistant names Roboto directly.
 const page = new CSSStyleSheet();
 page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); } }`);
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
-for (const [name, css] of Object.entries({ ...fields, ...sliders, ...switches, ...players, ...gauge, ...buttons, ...blocks, ...activity })) {
+for (const [name, css] of Object.entries({ ...fields, ...sliders, ...switches, ...players, ...gauge, ...buttons, ...blocks, ...activity, ...alerts })) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`${WHEN} {${css}}`);
   customElements.whenDefined(name).then((component) => {

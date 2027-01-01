@@ -31,6 +31,7 @@ SHOTS = {  # name: (page, dark, width, height)
     "dark-energy": ("#/energy", True, 1300, 900),
     "dark-switch": ("#/lovelace/0", True, 700, 760),
     "light-lock": ("#/lovelace/0", False, 700, 760),
+    "dark-unlocked": ("#/lovelace/0", True, 700, 760),
     "dark-fan": ("#/lovelace/0", True, 700, 760),
     "dark-inputs": ("#/lovelace/0", True, 900, 760),
     "light-inputs": ("#/lovelace/0", False, 900, 760),
@@ -58,7 +59,7 @@ def more_info(entity: str) -> str:
     """Opens the dialog of an entity that is added to the demo for this."""
     return """(() => { const el = document.querySelector('ha-demo'), id = '%s', now = new Date().toISOString();
       el._updateHass({states: {...el.hass.states, [id]: {entity_id: id, last_changed: now, last_updated: now,
-        context: {id: '1', user_id: null, parent_id: null}, state: {lock: 'locked', fan: 'on'}[id.split('.')[0]] || 'on',
+        context: {id: '1', user_id: null, parent_id: null}, state: {'lock.preview': 'locked', 'lock.open': 'unlocked'}[id] || 'on',
         attributes: {friendly_name: 'Preview', ...(id.startsWith('fan') ? {percentage: 66, percentage_step: 33.3, supported_features: 1} : {}),
           ...(id.startsWith('light') ? {brightness: 190, color_mode: 'brightness', supported_color_modes: ['brightness']} : {})}}}});
       el.dispatchEvent(new CustomEvent('hass-more-info', {detail: {entityId: id}})); })()""" % entity
@@ -67,6 +68,7 @@ def more_info(entity: str) -> str:
 EXTRA["dark-dialog"] = EXTRA["light-dialog"] = more_info("light.preview")
 EXTRA["dark-switch"] = more_info("switch.preview")
 EXTRA["light-lock"] = more_info("lock.preview")
+EXTRA["dark-unlocked"] = more_info("lock.open")
 EXTRA["dark-fan"] = more_info("fan.preview")
 # Rows with fields, which the demo does not have, in two cards: as wide as a dashboard column and as a phone.
 # Returns how far the content sticks out of each card, in pixels.
