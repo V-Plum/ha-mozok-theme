@@ -36,7 +36,7 @@ In the Mozok repository: `app/src/app.css` (tokens) and `docs/DESIGN.md` (rules)
    ```yaml
    frontend:
      extra_module_url:
-       - /local/mozok-theme-loader.js
+       - /local/mozok-theme-loader.js?v=1  # raise the number if this file itself ever changes
    ```
 3. Choose **Mozok** in your user profile.
 
