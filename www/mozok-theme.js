@@ -89,18 +89,22 @@ const calmAxes = (theme, read) => {
   return theme;
 };
 
-const asLine = (series, alone, read) => {
+const asLine = (series, mains, read) => {
+  const alone = mains === 1;
   const colour = series.color;
   const thin = (series.lineStyle?.width ?? 1.5) === 1.5;  // 0 is an area without a line
+  const edge = mains > 0 && series.stack?.startsWith("band-");  // minimum or maximum: thinner than their average and below it
   return {
     ...series,
-    lineStyle: { ...series.lineStyle, ...(thin && { width: alone ? 2 : 1.5 }), cap: "round", join: "round" },
+    // ECharts keeps what a later update leaves out, and a line stops being alone when another is shown again: always say it
+    z: series.z ?? (alone && !edge ? 3 : 2),
+    lineStyle: { ...series.lineStyle, ...(thin && { width: edge ? 1 : alone ? 2 : 1.5 }), cap: "round", join: "round" },
     areaStyle: series.areaStyle ?? (alone && !series.stack && !series.lineStyle?.type && /^#[0-9a-f]{6}/i.test(colour) ? { color: fade(colour.slice(0, 7)), origin: "start" } : undefined),
     // shown for the point under the pointer only; among several lines it would catch the pointer and raise its line
-    ...(alone && series.symbol === "circle" && !series.showSymbol && thin && {
+    ...(series.symbol === "circle" && !series.showSymbol && thin && (alone ? {
       symbolSize: 9,
       itemStyle: { ...series.itemStyle, borderColor: read("--card-background-color"), borderWidth: 2 },
-    }),
+    } : { itemStyle: { ...series.itemStyle, borderWidth: series.itemStyle?.borderWidth ?? 0 } })),
   };
 };
 const asBar = (series, lit) => {
@@ -143,11 +147,11 @@ customElements.whenDefined("ha-chart-base").then(({ prototype }) => {
     const made = list.call(this);
     const read = reader(getComputedStyle(this));
     if (read("--mozok-module") !== "1" || !Array.isArray(made)) return made;
-    // the band between minimum and maximum belongs to its line
-    const alone = made.filter((s) => s.type === "line" && !s.stack?.startsWith("band-")).length === 1;
+    // the band between minimum and maximum belongs to its line, an empty series is there for the legend only
+    const mains = made.filter((s) => s.type === "line" && s.data?.length && !s.stack?.startsWith("band-")).length;
     const lit = read("--mozok-halo") === "1";
     try {
-      return made.map((s) => (s.type === "line" ? asLine(s, alone, read) : s.type === "bar" ? asBar(s, lit)
+      return made.map((s) => (s.type === "line" ? asLine(s, mains, read) : s.type === "bar" ? asBar(s, lit)
         : s.type === "custom" && s.renderItem ? asStrip(s, read) : s));
     } catch { return made; }
   };
@@ -1228,6 +1232,48 @@ const shell = {
     ha-list-item-button.selected ha-svg-icon[slot="start"] { color: var(--text-primary-color); }
     ha-list-item-button.selected .badge { background-color: var(--text-primary-color); color: var(--primary-color); }`,
 };
+
+// Several statistics of one sensor. Home Assistant gives a colour to every sensor and draws its minimum and maximum in
+// the same one, half transparent: three lines nobody can tell apart. With one sensor in the chart the colour is free to
+// say which line is which; with several it still says which sensor.
+const STATISTIC = /^(.+)-(mean|min|max|state|sum|change)$/;
+const PLACE = { mean: 1, state: 1, max: 2, sum: 2, min: 3, change: 3 };  // number of the graph colour
+const tellApart = (data, read) => {
+  const shown = data.filter((s) => STATISTIC.test(s.id));
+  const sensors = new Set(shown.map((s) => s.id.match(STATISTIC)[1]));
+  if (shown.length < 2 || sensors.size !== 1) return;
+  // the only other series is an empty one Home Assistant adds for the legend
+  if (data.some((s) => !shown.includes(s) && !sensors.has(s.id))) return;
+  const base = read("--graph-color-1").toLowerCase();
+  for (const series of shown) {
+    const line = series.type === "line";
+    const now = String(series.color).toLowerCase(), strength = now.slice(7);
+    // a colour chosen in the card stays, and so do the lines left out on purpose around a band (00)
+    if (now.slice(0, 7) !== base || (line && strength === "00")) continue;
+    const colour = read(`--graph-color-${PLACE[series.id.match(STATISTIC)[2]]}`);
+    series.color = line ? colour : colour + strength;
+    if (!line) series.itemStyle = { ...series.itemStyle, borderColor: colour + (series.itemStyle?.borderColor?.slice(7) ?? "") };
+    // layers on top of each other; the band between minimum and maximum keeps the colour of the sensor
+    if (line && series.stack === "band-stacked" && series.areaStyle) series.areaStyle = { ...series.areaStyle, color: `${colour}3F` };
+  }
+};
+
+customElements.whenDefined("ha-chart-base").then(({ prototype }) => {
+  const original = prototype.willUpdate;
+  if (!original || original.mozok) return;  // the module may be loaded twice
+  // before drawing, so that the lines, the legend and the tooltip agree
+  prototype.willUpdate = function (changed) {
+    try {
+      if (changed.has("data") && Array.isArray(this.data) && this.data.length > 1) {
+        const style = getComputedStyle(this);
+        const read = (name) => style.getPropertyValue(name).trim();
+        if (read("--mozok-module") === "1") tellApart(this.data, read);
+      }
+    } catch { /* another version of Home Assistant: its own colours stay */ }
+    return original.call(this, changed);
+  };
+  prototype.willUpdate.mozok = true;
+});
 
 // Cards that do something answer to the pointer: brighter under the mouse, slightly smaller while pressed. CSS alone
 // cannot tell them from the others, because in a tile the part that reacts is inside another component.

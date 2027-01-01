@@ -94,7 +94,9 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Movement**: switches end with a small swing, views and dialogs appear softly.
 - **Attention**: alert cards, error messages, a triggered alarm and a jammed lock breathe slowly. They are the only ones to ask for attention.
 - **Glow**: what is on, measured or alarming glows in its own colour; a lamp lights its tile the more the brighter it is.
-- **Charts**: the font of the theme, quiet labels, only level lines, a soft fill under a single line, solid bars.
+- **Charts**: the font of the theme, quiet labels, only level lines, a soft fill under a single line, solid bars. Average,
+  maximum and minimum of one sensor get the three chart colours instead of three shades of one; with several sensors
+  the colour says which sensor.
 - **Energy card**: lines and circles with a flow glow, lines without one step back.
 - **The home is alive**: the glow behind the glass follows the sun and turns red while an alarm is triggered; a reading that
   changes lights up briefly, at most every 30 seconds; the icon of a running fan turns, faster at a higher speed; a tile

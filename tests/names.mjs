@@ -3,7 +3,7 @@
 
 // What module/*.js reads or replaces from code.
 export const CODE = {
-  "ha-chart-base": ["_createTheme()", "_getSeries()"],
+  "ha-chart-base": ["_createTheme()", "_getSeries()", "willUpdate()"],
   "ha-control-slider": ["percentageToValue()", ".container"],
   "ha-gauge": ["_sortedLevels()", "value()", "min()", "max()", ".level"],
   "hui-tile-card": ["_config()", "hass()"],
