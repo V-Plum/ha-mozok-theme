@@ -17,12 +17,13 @@ from preview import ROOT, SHOTS
 
 NOISE = 12  # of 255: softer differences cannot be seen
 LEAST = 0.0002  # share of the pixels
+TAKES = 3  # how often a page that differs is drawn again
 FAINT, WIDE = 2, 0.05  # a change too soft to be counted above still counts when it covers this share of the page
 
 
-def changed(out: Path, name: str) -> tuple[Image.Image, Image.Image]:
-    """Where the pictures differ: clearly, and at all."""
-    before, after = (Image.open(out / side / f"{name}.png").convert("RGB") for side in ("before", "after"))
+def changed(one: Path, other: Path) -> tuple[Image.Image, Image.Image]:
+    """Where two pictures differ: clearly, and at all."""
+    before, after = (Image.open(path).convert("RGB") for path in (one, other))
     channels = ImageChops.difference(before, after).split()
     most = ImageChops.lighter(ImageChops.lighter(*channels[:2]), channels[2])
     return tuple(most.point(lambda v, limit=limit: 255 if v > limit else 0) for limit in (NOISE, FAINT))
@@ -37,7 +38,7 @@ def share(mask: Image.Image) -> float:
 
 
 def draw(old: Path, out: Path, names: list[str]) -> None:
-    for side, tree in (("before", old), ("after", ROOT)):  # preview.py already opens four browsers at once
+    for side, tree in (("before", old), ("after", ROOT)):  # preview.py already opens several browsers at once
         subprocess.run([sys.executable, str(ROOT / "scripts" / "preview.py"), str(out / side), "--tree", str(tree), "--only", *names],
                        check=True, stdout=subprocess.DEVNULL, env={**os.environ, "PYTHONUTF8": "1"})
 
@@ -50,16 +51,25 @@ def main() -> int:
     args.add_argument("--summary", type=Path)
     a = args.parse_args()
     draw(a.old, a.out, a.only)
-    masks = {name: changed(a.out, name) for name in a.only}
-    # Chrome now and then draws a letter one pixel aside. Draw again what differs: chance does not strike the same place twice.
-    again = [name for name, mask in masks.items() if counts(*mask)]
-    if again:
-        draw(a.old, a.out / "again", again)
+    masks = {name: changed(a.out / "before" / f"{name}.png", a.out / "after" / f"{name}.png") for name in a.only}
+    masks = {name: both for name, both in masks.items() if counts(*both)}
+    # Chrome now and then draws a line of text a part of a pixel aside. Draw again what differs: a real change is there every
+    # time, and what differs between two pictures of the same version is chance.
+    for take in range(1, 1 + TAKES):
+        if not masks:
+            break
+        out = a.out / f"take-{take}"
+        draw(a.old, out, list(masks))
+        for name, both in list(masks.items()):
+            old, new, old0, new0 = (base / side / f"{name}.png" for base in (out, a.out) for side in ("before", "after"))
+            for i in range(2):
+                both = (*both[:i], ImageChops.darker(both[i], changed(old, new)[i]), *both[i + 1:])
+                for chance in (changed(old0, old)[i], changed(new0, new)[i]):
+                    both = (*both[:i], ImageChops.darker(both[i], ImageChops.invert(chance)), *both[i + 1:])
+            masks[name] = both
+        masks = {name: both for name, both in masks.items() if counts(*both)}
     lines = []
-    for name in again:
-        both = [ImageChops.darker(*pair) for pair in zip(masks[name], changed(a.out / "again", name))]
-        if not counts(*both):
-            continue
+    for name, both in masks.items():
         mask = both[0] if share(both[0]) >= LEAST else both[1]
         before, after = (Image.open(a.out / side / f"{name}.png").convert("RGB") for side in ("before", "after"))
         where = Image.composite(Image.new("RGB", after.size, "#ff2d95"), Image.blend(after, Image.new("RGB", after.size), 0.6), mask)
