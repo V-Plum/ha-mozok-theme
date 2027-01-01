@@ -16,6 +16,17 @@ const ALARM = `ha-card:has(ha-tile-icon:is([data-domain="alarm_control_panel"][d
 const glowing = (styles) => Object.fromEntries(Object.entries(styles).map(
   ([name, css]) => [name, `@container style(--mozok-halo: 1) and style(--mozok-trial: 1) {${css}}`]));
 const halo = (colour, share) => `color-mix(in srgb, ${colour} ${share}, transparent)`;
+// an attribute that one element at a time has
+function mark(name) {
+  let current = null;
+  return (card) => {
+    if (card === current) return;
+    current?.removeAttribute(name);
+    card?.setAttribute(name, "");
+    current = card;
+  };
+}
+const on = (names, listener) => names.forEach((n) => window.addEventListener(n, listener, { capture: true, passive: true }));
 
 // Home Assistant gives the button card no side margins: a long name touches the edges. Two lines at most, the icon gives way.
 const buttons = {
@@ -508,7 +519,7 @@ const fields = {
         opacity: 0;
         background: ${ARROWS} center / 16px 24px no-repeat;
       }
-      input[type="number"]:is(:hover, :focus)::-webkit-inner-spin-button { opacity: 1; }
+      input[type="number"]:enabled:read-write:is(:hover, :focus)::-webkit-inner-spin-button { opacity: 1; }
     }
     input[type="color"]::-webkit-color-swatch-wrapper { padding: 4px 0 2px; }
     input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 6px; }
@@ -641,14 +652,12 @@ const glowingMotion = moving(glowing({
 }));
 
 // Two things styles cannot know: how bright a lamp is, and which zone of a gauge the needle stands in.
-const after = (name, mark) => customElements.whenDefined(name).then(({ prototype }) => {
+const after = (name, mark) => !window.mozokModule && customElements.whenDefined(name).then(({ prototype }) => {
   const original = prototype.updated;
-  if (original?.mozok) return;  // the module may be loaded twice
   prototype.updated = function (...args) {
     original?.apply(this, args);
     try { mark(this); } catch { /* another version of Home Assistant: no glow here, nothing else may break */ }
   };
-  prototype.updated.mozok = true;
 });
 after("hui-tile-card", (card) => {
   const lamp = card.hass?.states[card._config?.entity];
@@ -785,6 +794,140 @@ const header = {
     :host([scrolled]) div:not(.edit-mode) > .header::before,
     div:not(.edit-mode):has(hui-view-background[style*="--view-background:"]) > .header::before { opacity: 1; }`,
 };
+
+// Light that answers: it spreads from the finger over the glass, and the edge of a card catches it near the mouse.
+const answering = glowing({
+  "ha-ripple": `
+    .press {
+      background: radial-gradient(closest-side,
+        var(--ha-ripple-pressed-color, var(--ha-ripple-color, var(--primary-color))) 30%, transparent 100%);
+      transition-duration: 500ms, 650ms;
+    }
+    .pressed .press { opacity: max(0.24, var(--ha-ripple-pressed-opacity, 0.24)); transition-duration: 105ms, 650ms; }`,
+  "ha-card": `
+    @media (hover: hover) {
+      :host::after {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--ha-card-border-width, 1px));
+        padding: 1.5px;
+        border-radius: inherit;
+        --mozok-x: inherit;
+        --mozok-y: inherit;
+        background: radial-gradient(circle 170px at var(--mozok-x) var(--mozok-y), ${halo("var(--primary-color)", "90%")}, transparent);
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        opacity: 0;
+        transition: opacity 300ms;
+        pointer-events: none;
+      }
+      :host([data-mozok-edge])::after { opacity: 1; }
+    }`,
+});
+
+// Registered as not inherited: a move of the mouse then concerns the card alone and not everything inside it.
+for (const name of ["--mozok-x", "--mozok-y"]) {
+  try { CSS.registerProperty({ name, syntax: "<length>", inherits: false, initialValue: "0px" }); } catch { /* done before */ }
+}
+const markEdge = mark("data-mozok-edge");
+let edgeFrame = 0;
+on(["pointermove"], (e) => {
+  if (e.pointerType !== "mouse" || edgeFrame) return;
+  const card = e.composedPath().find((el) => el.localName === "ha-card") ?? null;
+  edgeFrame = requestAnimationFrame(() => {
+    edgeFrame = 0;
+    markEdge(card);
+    if (!card) return;
+    const { left, top } = card.getBoundingClientRect();
+    card.style.setProperty("--mozok-x", `${Math.round(e.clientX - left)}px`);
+    card.style.setProperty("--mozok-y", `${Math.round(e.clientY - top)}px`);
+  });
+});
+document.documentElement.addEventListener("pointerleave", () => markEdge(null));
+
+// The theme shows how the home lives: the light behind the glass follows the sun, a reading that has just changed lights
+// up, fans turn, heating and cooling can be seen.
+const root = document.documentElement;
+const lit = () => ["--mozok-halo", "--mozok-trial"].every((n) => getComputedStyle(root).getPropertyValue(n).trim() === "1");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Both spots keep their lightness and strength, only the hue moves; an alarm is more saturated. The contrast of
+// every one of these colours is checked in scripts/build.py.
+const HUES = { dawn: [65, 350], dusk: [345, 290], night: [285, 300] };
+const share = (x) => Math.round(Math.min(1, Math.max(0, x)) * 20) * 5;  // in steps of 5 %, to repaint the page rarely
+const turned = (base, hue, percent) => `color-mix(in oklab, ${base}, oklch(from ${base} l c ${hue}) ${percent}%)`;
+function sky(states) {
+  const sun = states["sun.sun"]?.attributes;
+  const alarm = Object.keys(states).some((id) => id.startsWith("alarm_control_panel.") && states[id].state === "triggered");
+  const height = sun?.elevation ?? 30;
+  const low = share(1.3 - Math.abs(height - 1) / 7), night = share((-height - 3) / 6);
+  return [0, 1].map((i) => {
+    const base = `var(--mozok-sky-${i + 1})`;
+    if (alarm) return `oklch(from ${base} l 0.165 22)`;
+    const dark = night ? turned(base, HUES.night[i], night) : base;
+    return low ? `color-mix(in oklab, ${dark}, oklch(from ${base} l c ${HUES[sun.rising ? "dawn" : "dusk"][i]}) ${low}%)` : dark;
+  });
+}
+let shown = "";
+const look = () => {
+  const states = document.querySelector("home-assistant")?.hass?.states;
+  const now = states && !document.hidden && lit() ? sky(states) : document.hidden ? null : ["", ""];
+  if (!now || now.join() === shown) return;
+  shown = now.join();
+  now.forEach((colour, i) => root.style.setProperty(`--mozok-sky-now-${i + 1}`, colour));
+};
+if (!window.mozokModule && CSS.supports("color", "oklch(from red l c 65)")) {
+  setInterval(look, 4000);
+  ["location-changed", "popstate"].forEach((n) => window.addEventListener(n, () => setTimeout(look, 30)));
+  document.addEventListener("visibilitychange", look);
+  setTimeout(look, 500);
+}
+
+// A reading lights up when it changes, at most twice a minute: power meters change every few seconds.
+const seen = new WeakMap();
+const shine = (host, state, target) => {
+  if (!state || Number.isNaN(Number.parseFloat(state.state))) return;
+  const last = seen.get(host);
+  const same = last?.id === state.entity_id;
+  if (same && last.state === state.state) return;
+  const now = Date.now();
+  const due = same && now - last.at > 30000 && !calm.matches && !document.hidden && lit();
+  seen.set(host, { id: state.entity_id, state: state.state, at: due || !same ? now : last.at });
+  if (due) target()?.animate([{ color: "var(--primary-color)", textShadow: "0 0 14px var(--primary-color)" }, {}], { duration: 1600, easing: "ease-out" });
+};
+after("state-display", (el) => shine(el, el.stateObj, () => el));
+after("hui-sensor-entity-row", (row) => shine(row, row.hass?.states[row._config?.entity], () => row.shadowRoot.querySelector("hui-generic-entity-row > *")));
+after("hui-entity-card", (card) => shine(card, card.hass?.states[card._config?.entity], () => card.shadowRoot.querySelector(".value")));
+
+after("hui-tile-card", (card) => {
+  const state = card.hass?.states[card._config?.entity];
+  const domain = state?.entity_id.split(".")[0];
+  const icon = card._config?.icon ?? card.hass?.entities?.[state?.entity_id]?.icon ?? state?.attributes.icon ?? "fan";
+  const turns = domain === "fan" && state.state === "on" && icon.includes("fan");  // a filter or a vent does not turn
+  card.toggleAttribute("data-mozok-turns", turns);
+  if (turns) card.style.setProperty("--mozok-turn", `${(4 - 3 * (state.attributes.percentage ?? 50) / 100).toFixed(1)}s`);
+  card.toggleAttribute("data-mozok-air", domain === "climate"
+    && ["heating", "cooling", "heat", "cool"].includes(state.attributes.hvac_action ?? state.state));
+});
+const AIR = ":host([data-mozok-air]) ha-card";
+const devices = glowing({
+  "hui-tile-card": `
+    ${AIR}::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(130% 90% at 50% 115%, ${halo("var(--tile-color)", "34%")}, transparent 75%);
+      pointer-events: none;
+    }
+    ${AIR} ha-tile-container { position: relative; }`,
+});
+const devicesMotion = moving(glowing({
+  "hui-tile-card": `
+    :host([data-mozok-turns]) ha-state-icon { animation: mozok-turn var(--mozok-turn) linear infinite; }
+    @keyframes mozok-turn { to { rotate: 360deg; } }
+    ${AIR}::before { animation: mozok-air 5s ease-in-out infinite; }
+    @keyframes mozok-air { 50% { opacity: 0.45; } }`,
+}));
 
 // Menus and lists: lighter than what lies below them. The row under the pointer and the chosen one are rounded patches,
 // grey and soft accent, and the text stays easy to read.
@@ -952,6 +1095,39 @@ const breathing = moving({
     @keyframes mozok-breathe { 50% { opacity: 0.24; } }`,
 });
 
+// Cards arrive one after another; a dialog grows out of the card that opened it and goes back there.
+const inTurn = (selector) => Array.from({ length: 11 }, (_, i) =>
+  `${selector}:nth-child(${i === 10 ? "n + 11" : i + 1}) { animation-delay: ${i * 30}ms; }`).join("\n");
+const ARRIVE = `@keyframes mozok-arrive { from { opacity: 0; translate: 0 14px; } }`;
+const opening = moving(glowing({
+  "hui-grid-section": `
+    .container:not(.edit-mode) > .card { animation: mozok-arrive 380ms ${EASE} backwards; }
+    ${inTurn(".container:not(.edit-mode) > .card")}
+    ${ARRIVE}`,
+  "hui-masonry-view": `
+    .column > * { animation: mozok-arrive 380ms ${EASE} backwards; }
+    ${inTurn(".column > *")}
+    ${ARRIVE}`,
+  "wa-dialog": `
+    .dialog.show { animation: mozok-grow 300ms ${EASE}; }
+    .dialog.hide { animation: mozok-grow 200ms ease-in reverse; }
+    @keyframes mozok-grow { from { opacity: 0; translate: var(--mozok-from-x, 0) var(--mozok-from-y, 10px); scale: var(--mozok-from-size, 0.97); } }`,
+}));
+
+let pressed = null;
+on(["click"], (e) => {
+  const el = e.composedPath().find((n) => n.localName === "ha-card");
+  const box = el?.getBoundingClientRect();
+  pressed = { at: Date.now(), x: box ? box.left + box.width / 2 : e.clientX, y: box ? box.top + box.height / 2 : e.clientY };
+});
+const grow = () => {
+  const from = pressed && Date.now() - pressed.at < 800 && (pressed.x || pressed.y) ? pressed : null;  // not for the keyboard
+  root.style.setProperty("--mozok-from-x", from ? `${Math.round(from.x - innerWidth / 2)}px` : "");
+  root.style.setProperty("--mozok-from-y", from ? `${Math.round(from.y - innerHeight * 0.4)}px` : "");
+  root.style.setProperty("--mozok-from-size", from ? "0.3" : "");
+};
+on(["hass-more-info", "show-dialog"], grow);
+
 // A player without a cover is a card like all others, with a touch of the accent while it is on, not a solid slab.
 const players = {
   "hui-media-control-card": `
@@ -1052,18 +1228,8 @@ function liveCard(event) {
   return null;
 }
 
-function mark(name) {
-  let current = null;
-  return (card) => {
-    if (card === current) return;
-    current?.removeAttribute(name);
-    card?.setAttribute(name, "");
-    current = card;
-  };
-}
 const hover = mark("data-mozok-hover");
 const press = mark("data-mozok-press");
-const on = (names, listener) => names.forEach((n) => window.addEventListener(n, listener, { capture: true, passive: true }));
 on(["pointerover"], (e) => hover(e.pointerType === "mouse" ? liveCard(e) : null));
 on(["pointerdown"], (e) => press(e.button === 0 ? liveCard(e) : null));
 on(["pointerup", "pointercancel", "dragstart", "blur"], () => press(null));
@@ -1076,7 +1242,7 @@ page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); --mo
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page, trial];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs, energy, energyGlow];
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs, energy, energyGlow, answering, devices, devicesMotion, opening];
 if (!window.mozokModule) {  // the module may be loaded twice
   window.mozokModule = true;
   const sheets = new Map();  // component: its style sheets

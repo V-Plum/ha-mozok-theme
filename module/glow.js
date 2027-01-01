@@ -66,14 +66,12 @@ const glowingMotion = moving(glowing({
 }));
 
 // Two things styles cannot know: how bright a lamp is, and which zone of a gauge the needle stands in.
-const after = (name, mark) => customElements.whenDefined(name).then(({ prototype }) => {
+const after = (name, mark) => !window.mozokModule && customElements.whenDefined(name).then(({ prototype }) => {
   const original = prototype.updated;
-  if (original?.mozok) return;  // the module may be loaded twice
   prototype.updated = function (...args) {
     original?.apply(this, args);
     try { mark(this); } catch { /* another version of Home Assistant: no glow here, nothing else may break */ }
   };
-  prototype.updated.mozok = true;
 });
 after("hui-tile-card", (card) => {
   const lamp = card.hass?.states[card._config?.entity];

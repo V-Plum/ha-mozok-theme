@@ -72,7 +72,7 @@ const fields = {
         opacity: 0;
         background: ${ARROWS} center / 16px 24px no-repeat;
       }
-      input[type="number"]:is(:hover, :focus)::-webkit-inner-spin-button { opacity: 1; }
+      input[type="number"]:enabled:read-write:is(:hover, :focus)::-webkit-inner-spin-button { opacity: 1; }
     }
     input[type="color"]::-webkit-color-swatch-wrapper { padding: 4px 0 2px; }
     input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 6px; }

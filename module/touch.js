@@ -29,18 +29,8 @@ function liveCard(event) {
   return null;
 }
 
-function mark(name) {
-  let current = null;
-  return (card) => {
-    if (card === current) return;
-    current?.removeAttribute(name);
-    card?.setAttribute(name, "");
-    current = card;
-  };
-}
 const hover = mark("data-mozok-hover");
 const press = mark("data-mozok-press");
-const on = (names, listener) => names.forEach((n) => window.addEventListener(n, listener, { capture: true, passive: true }));
 on(["pointerover"], (e) => hover(e.pointerType === "mouse" ? liveCard(e) : null));
 on(["pointerdown"], (e) => press(e.button === 0 ? liveCard(e) : null));
 on(["pointerup", "pointercancel", "dragstart", "blur"], () => press(null));
