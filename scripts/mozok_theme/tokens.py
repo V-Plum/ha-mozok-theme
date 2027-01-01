@@ -5,6 +5,8 @@ derives --rgb-* variables and palettes from hex values only.
 """
 
 HUE = 245
+# the other accents Mozok offers in its settings (lib/prefs.svelte.ts): every one is a theme of its own here
+ACCENTS = {"Teal": 178, "Violet": 295, "Crimson": 5, "Amber": 65, "Green": 145}
 BLUR = "blur(32px) saturate(1.5)"
 
 LIGHT = {
@@ -60,3 +62,11 @@ DARK = {
     "a3": 0.88,
     "glow": 0.3,
 }
+
+
+def tinted(t: dict, hue: float) -> dict:
+    """The same tokens with another accent; state colours do not change."""
+    l, c, _ = t["accent"]
+    if l < 0.6 and hue in (ACCENTS["Teal"], ACCENTS["Green"]):  # greens look lighter: white on them would be hard to read
+        l -= 0.025
+    return {**t, "accent": (l, c, hue)}
