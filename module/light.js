@@ -9,7 +9,7 @@ const answering = glowing({
     .pressed .press { opacity: max(0.24, var(--ha-ripple-pressed-opacity, 0.24)); transition-duration: 105ms, 650ms; }`,
   "ha-card": `
     @media (hover: hover) {
-      :host::after {
+      :host([data-mozok-edge])::after {
         content: "";
         position: absolute;
         inset: calc(-1 * var(--ha-card-border-width, 1px));
@@ -19,11 +19,10 @@ const answering = glowing({
         --mozok-y: inherit;
         background: radial-gradient(circle 170px at var(--mozok-x) var(--mozok-y), ${halo("var(--primary-color)", "90%")}, transparent);
         mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-        opacity: 0;
-        transition: opacity 300ms;
+        animation: mozok-edge 250ms;
         pointer-events: none;
       }
-      :host([data-mozok-edge])::after { opacity: 1; }
+      @keyframes mozok-edge { from { opacity: 0; } }
     }`,
 });
 
@@ -32,17 +31,21 @@ for (const name of ["--mozok-x", "--mozok-y"]) {
   try { CSS.registerProperty({ name, syntax: "<length>", inherits: false, initialValue: "0px" }); } catch { /* done before */ }
 }
 const markEdge = mark("data-mozok-edge");
-let edgeFrame = 0;
+let edgeFrame = 0, edged = null, free = false;
 on(["pointermove"], (e) => {
-  if (e.pointerType !== "mouse" || edgeFrame) return;
+  if (e.pointerType !== "mouse" || edgeFrame || !alive) return;
   const card = e.composedPath().find((el) => el.localName === "ha-card") ?? null;
   edgeFrame = requestAnimationFrame(() => {
     edgeFrame = 0;
-    markEdge(card);
-    if (!card) return;
+    if (card !== edged) {  // alarms and error cards already use this box for their own light: leave it to them
+      free = !!card && getComputedStyle(card, "::after").content === "none";
+      markEdge(free ? card : null);
+      edged = card;
+    }
+    if (!free) return;
     const { left, top } = card.getBoundingClientRect();
     card.style.setProperty("--mozok-x", `${Math.round(e.clientX - left)}px`);
     card.style.setProperty("--mozok-y", `${Math.round(e.clientY - top)}px`);
   });
 });
-document.documentElement.addEventListener("pointerleave", () => markEdge(null));
+document.documentElement.addEventListener("pointerleave", () => { markEdge(null); edged = null; });

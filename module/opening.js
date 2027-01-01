@@ -8,8 +8,8 @@ const opening = moving(glowing({
     ${inTurn(".container:not(.edit-mode) > .card")}
     ${ARRIVE}`,
   "hui-masonry-view": `
-    .column > * { animation: mozok-arrive 380ms ${EASE} backwards; }
-    ${inTurn(".column > *")}
+    #columns:not(.edit-mode) > .column > * { animation: mozok-arrive 380ms ${EASE} backwards; }
+    ${inTurn("#columns:not(.edit-mode) > .column > *")}
     ${ARRIVE}`,
   "wa-dialog": `
     .dialog.show { animation: mozok-grow 300ms ${EASE}; }
@@ -18,13 +18,16 @@ const opening = moving(glowing({
 }));
 
 let pressed = null;
-on(["click"], (e) => {
+on(["pointerdown", "pointerup", "click"], (e) => {  // a tap on a card gives no click, a long press opens before "up"
+  if (!alive || (!e.clientX && !e.clientY)) return;
   const el = e.composedPath().find((n) => n.localName === "ha-card");
-  const box = el?.getBoundingClientRect();
+  let box = el?.getBoundingClientRect();
+  if (box?.height > 300) box = null;  // the middle of a long list says nothing about the row
   pressed = { at: Date.now(), x: box ? box.left + box.width / 2 : e.clientX, y: box ? box.top + box.height / 2 : e.clientY };
 });
 const grow = () => {
-  const from = pressed && Date.now() - pressed.at < 800 && (pressed.x || pressed.y) ? pressed : null;  // not for the keyboard
+  if (!alive) return;
+  const from = pressed && Date.now() - pressed.at < 800 ? pressed : null;
   root.style.setProperty("--mozok-from-x", from ? `${Math.round(from.x - innerWidth / 2)}px` : "");
   root.style.setProperty("--mozok-from-y", from ? `${Math.round(from.y - innerHeight * 0.4)}px` : "");
   root.style.setProperty("--mozok-from-size", from ? "0.3" : "");
