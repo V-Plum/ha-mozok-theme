@@ -22,6 +22,8 @@ const answering = glowing({
         animation: mozok-edge 250ms;
         pointer-events: none;
       }
+      /* a card that hides what sticks out would cut the light off its own border */
+      :host([data-mozok-edge][data-mozok-clips]) { overflow: clip !important; overflow-clip-margin: border-box !important; }
       @keyframes mozok-edge { from { opacity: 0; } }
     }`,
 });
@@ -38,7 +40,9 @@ on(["pointermove"], (e) => {
   edgeFrame = requestAnimationFrame(() => {
     edgeFrame = 0;
     if (card !== edged) {  // alarms and error cards already use this box for their own light: leave it to them
-      free = !!card && getComputedStyle(card, "::after").content === "none";
+      // and a heading is a card without an edge
+      free = !!card && getComputedStyle(card, "::after").content === "none" && getComputedStyle(card).borderTopWidth !== "0px";
+      if (free) card.toggleAttribute("data-mozok-clips", getComputedStyle(card).overflowX === "hidden");
       markEdge(free ? card : null);
       edged = card;
     }
