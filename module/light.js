@@ -72,4 +72,5 @@ document.documentElement.addEventListener("pointerleave", () => {
   edgeFrame = 0;
   markEdge(null);
   edged = null;
+  free = false;
 });
