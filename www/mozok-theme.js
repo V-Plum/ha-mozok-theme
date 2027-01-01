@@ -176,6 +176,9 @@ const link = `
 
 // Blocks inside cards have the radius of fields, Home Assistant keeps them at 4 px.
 const blocks = {
+  // every mark of the dial is a square as large as the clock, turned: their empty corners widen the page on a phone
+  "hui-clock-card-analog": `
+    .dial { overflow: clip; }`,
   "ha-alert": `
     .issue-type { padding: var(--ha-alert-padding, 10px 12px); }
     .issue-type::after { border-radius: calc(var(--ha-border-radius-sm, 4px) * 3); }`,
@@ -763,6 +766,8 @@ const header = {
     .nav-container:dir(ltr):has(.scroll-button-end), .nav-container:dir(rtl):has(.scroll-button-start) { --mozok-fade-right: 0px; }`,
   // Dashboards scroll under the header: there it turns into glass that fades out at its edges.
   "hui-root": `
+    /* nothing in a view may make the page wider than the phone; "clip" makes no scroll box, so fixed bars stay */
+    hui-view-container { overflow-x: clip; }
     ha-tab-group::part(scroll-button), .edit-mode ha-tab-group::part(scroll-button) { background: none; }
     .header { background-color: transparent; backdrop-filter: none; }
     .toolbar { border-bottom-color: transparent; }
@@ -802,12 +807,12 @@ const answering = glowing({
         content: "";
         position: absolute;
         inset: calc(-1 * var(--ha-card-border-width, 1px));
-        padding: 1.5px;
+        /* a real border under a mask: a ring cut out with a mask is thinner in the corners than along the sides */
+        border: var(--ha-card-border-width, 1px) solid var(--primary-color);
         border-radius: inherit;
         --mozok-x: inherit;
         --mozok-y: inherit;
-        background: radial-gradient(circle 170px at var(--mozok-x) var(--mozok-y), ${halo("var(--primary-color)", "90%")}, transparent);
-        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        mask: radial-gradient(circle 170px at var(--mozok-x) var(--mozok-y), #000, transparent);
         animation: mozok-edge 250ms;
         pointer-events: none;
       }

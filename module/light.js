@@ -13,12 +13,12 @@ const answering = glowing({
         content: "";
         position: absolute;
         inset: calc(-1 * var(--ha-card-border-width, 1px));
-        padding: 1.5px;
+        /* a real border under a mask: a ring cut out with a mask is thinner in the corners than along the sides */
+        border: var(--ha-card-border-width, 1px) solid var(--primary-color);
         border-radius: inherit;
         --mozok-x: inherit;
         --mozok-y: inherit;
-        background: radial-gradient(circle 170px at var(--mozok-x) var(--mozok-y), ${halo("var(--primary-color)", "90%")}, transparent);
-        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        mask: radial-gradient(circle 170px at var(--mozok-x) var(--mozok-y), #000, transparent);
         animation: mozok-edge 250ms;
         pointer-events: none;
       }

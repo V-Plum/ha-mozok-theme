@@ -11,6 +11,9 @@ const link = `
 
 // Blocks inside cards have the radius of fields, Home Assistant keeps them at 4 px.
 const blocks = {
+  // every mark of the dial is a square as large as the clock, turned: their empty corners widen the page on a phone
+  "hui-clock-card-analog": `
+    .dial { overflow: clip; }`,
   "ha-alert": `
     .issue-type { padding: var(--ha-alert-padding, 10px 12px); }
     .issue-type::after { border-radius: calc(var(--ha-border-radius-sm, 4px) * 3); }`,

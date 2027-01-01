@@ -80,6 +80,8 @@ const header = {
     .nav-container:dir(ltr):has(.scroll-button-end), .nav-container:dir(rtl):has(.scroll-button-start) { --mozok-fade-right: 0px; }`,
   // Dashboards scroll under the header: there it turns into glass that fades out at its edges.
   "hui-root": `
+    /* nothing in a view may make the page wider than the phone; "clip" makes no scroll box, so fixed bars stay */
+    hui-view-container { overflow-x: clip; }
     ha-tab-group::part(scroll-button), .edit-mode ha-tab-group::part(scroll-button) { background: none; }
     .header { background-color: transparent; backdrop-filter: none; }
     .toolbar { border-bottom-color: transparent; }
