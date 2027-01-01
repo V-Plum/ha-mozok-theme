@@ -613,19 +613,28 @@ document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
 const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, shell, header, touch, pressing, motion, alarms, breathing];
+const sheets = new Map();  // component: its style sheets
 for (const [name, css] of parts.flatMap(Object.entries)) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`${WHEN} {${css}}`);
-  customElements.whenDefined(name).then((component) => {
-    // Lit gives these sheets to every new element of the class; the ones already on the page get it directly.
-    component.elementStyles?.push(sheet);
-    const visit = (root) => root.querySelectorAll("*").forEach((el) => {
-      if (!el.shadowRoot) return;
-      if (el.localName === name && !el.shadowRoot.adoptedStyleSheets.includes(sheet)) {
-        el.shadowRoot.adoptedStyleSheets = [...el.shadowRoot.adoptedStyleSheets, sheet];
-      }
-      visit(el.shadowRoot);
-    });
-    visit(document);
-  });
+  sheets.set(name, [...(sheets.get(name) ?? []), sheet]);
 }
+// Lit gives these sheets to every new element of the class; the ones made before get them directly.
+const visit = (root, names) => root.querySelectorAll("*").forEach((el) => {
+  if (!el.shadowRoot) return;
+  if (names.has(el.localName)) {
+    const has = el.shadowRoot.adoptedStyleSheets;
+    const missing = names.get(el.localName).filter((sheet) => !has.includes(sheet));
+    if (missing.length) el.shadowRoot.adoptedStyleSheets = [...has, ...missing];
+  }
+  visit(el.shadowRoot, names);
+});
+sheets.forEach((list, name) => customElements.whenDefined(name).then((component) => {
+  component.elementStyles?.push(...list);
+  visit(document, new Map([[name, list]]));
+}));
+// Home Assistant keeps pages it has left and shows them again. One made before this module was loaded is then out of
+// reach above, so look again after every change of page.
+const again = () => [50, 600].forEach((wait) => setTimeout(visit, wait, document, sheets));
+window.addEventListener("location-changed", again);
+window.addEventListener("popstate", again);
