@@ -870,6 +870,7 @@ document.documentElement.addEventListener("pointerleave", () => {
   edgeFrame = 0;
   markEdge(null);
   edged = null;
+  free = false;
 });
 
 // The theme shows how the home lives: the light behind the glass follows the sun, a reading that has just changed lights

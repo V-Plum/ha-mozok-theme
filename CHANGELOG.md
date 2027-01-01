@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+Fixed: when the mouse left the window and came back beside the cards, the module wrote errors to the log of Home Assistant.
+
 ## 1.0.1
 
 Only the instructions changed: the module now installs from the Marketplace, from its own repository
