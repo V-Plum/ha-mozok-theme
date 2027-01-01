@@ -70,12 +70,14 @@ const header = {
     .scrolled .shadow-container { box-shadow: 0 1px 0 var(--divider-color); }`,
   "hass-subpage": SUBPAGE,
   "hass-tabs-subpage": SUBPAGE,
-  // Tabs that do not fit fade out before the arrow. A fill below the arrow would show on the glass as a dark box.
+  // Tabs that do not fit fade out before the arrow, no wider than the space at the sides of a tab: the chosen one stops
+  // right at the edge. Dashboards put the arrow on top of the tabs with a fill that shows on the glass as a dark box.
   "ha-tab-group": `
-    .tab-group-top .nav { mask: linear-gradient(90deg, transparent var(--mozok-fade-left, -32px), #000 calc(var(--mozok-fade-left, -32px) + 32px)
-      calc(100% - var(--mozok-fade-right, -32px) - 32px), transparent calc(100% - var(--mozok-fade-right, -32px))); }
-    .nav-container:dir(ltr):has(.scroll-button-start), .nav-container:dir(rtl):has(.scroll-button-end) { --mozok-fade-left: 12px; }
-    .nav-container:dir(ltr):has(.scroll-button-end), .nav-container:dir(rtl):has(.scroll-button-start) { --mozok-fade-right: 12px; }`,
+    .tab-group-has-scroll-controls .nav-container { padding-inline: 1.5em !important; }
+    .tab-group-top .nav { mask: linear-gradient(90deg, transparent var(--mozok-fade-left, -16px), #000 calc(var(--mozok-fade-left, -16px) + 16px)
+      calc(100% - var(--mozok-fade-right, -16px) - 16px), transparent calc(100% - var(--mozok-fade-right, -16px))); }
+    .nav-container:dir(ltr):has(.scroll-button-start), .nav-container:dir(rtl):has(.scroll-button-end) { --mozok-fade-left: 0px; }
+    .nav-container:dir(ltr):has(.scroll-button-end), .nav-container:dir(rtl):has(.scroll-button-start) { --mozok-fade-right: 0px; }`,
   // Dashboards scroll under the header: there it turns into glass that fades out at its edges.
   "hui-root": `
     ha-tab-group::part(scroll-button), .edit-mode ha-tab-group::part(scroll-button) { background: none; }

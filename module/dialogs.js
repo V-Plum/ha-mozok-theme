@@ -25,14 +25,14 @@ const PREVIEW = `
       border-radius: 20px; /* follows the corner of the dialog */
       margin-inline: var(--ha-space-2);
     }
-    @media (min-width: 1000px) {
-      .element-preview { margin-inline-start: 0; }
-      .content > .element-editor { padding-inline-start: var(--ha-space-2); }
-    }`;
+    .content .element-editor { padding-inline-start: var(--ha-space-2); }
+    @media (min-width: 1000px) { .element-preview { margin-inline-start: 0; } }`;
 const dialogs = {
   "hui-dialog-edit-section": PREVIEW,
   "hui-dialog-edit-card": PREVIEW,
-  "hui-dialog-edit-badge": PREVIEW,
+  "hui-dialog-edit-badge": `${PREVIEW}
+    .content .element-editor { margin-inline: 0; padding-inline: var(--ha-space-2); }
+    @media (min-width: 1000px) { .content .element-editor { padding-inline-end: var(--ha-space-4); } }`,
   "add-automation-element-dialog": `
     .list-column, .content.column ha-automation-add-from-target {${PANE}
       margin-block: var(--ha-space-3) var(--ha-space-4);

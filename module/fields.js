@@ -101,7 +101,7 @@ const fields = {
     div.both ha-date-input { flex: 1 1 0; min-width: 0; }
     div.both ha-time-input { flex: none; }
     /* a date alone: as wide as the date, the rest belongs to the name */
-    div:not(.both) ha-date-input { display: block; width: 9.5em; }`,
+    div:not(.both) ha-date-input { display: block; width: 10em; }`,
   "hui-date-entity-row": `
-    ha-date-input { width: 9.5em; max-width: none; flex: none; }`,
+    ha-date-input { width: 10em; max-width: none; flex: none; }`,
 };
