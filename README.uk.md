@@ -55,7 +55,14 @@ frontend:
 
 ### Модуль (за бажанням)
 
-Із цього репозиторію Marketplace встановлює лише файл теми, модуль додають вручну:
+Marketplace приймає один тип вмісту на репозиторій, тому модуль має [власний](https://github.com/V-Plum/ha-mozok-theme-module):
+
+[![Відкрити модуль у Marketplace вашого Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=V-Plum&repository=ha-mozok-theme-module&category=plugin)
+
+Після встановлення оновіть сторінку, а на телефоні закрийте й знову відкрийте застосунок. Якщо раніше ви додали модуль вручну,
+спершу приберіть ту копію (ресурс або рядок у `configuration.yaml` і файли в `www`): діє та, що завантажилась першою.
+
+Вручну, без Marketplace:
 
 1. Скопіюйте `mozok-theme.js` з [останнього випуску](https://github.com/V-Plum/ha-mozok-theme/releases/latest) у теку `www`
    вашої конфігурації. Якщо цієї теки раніше не було, перезапустіть Home Assistant.
@@ -73,7 +80,7 @@ frontend:
     - /local/mozok-theme-loader.js?v=1  # збільште число, якщо колись зміниться сам цей файл
 ```
 
-Щоб прибрати модуль, видаліть ресурс або цей рядок. Лишиться сам файл теми, а повзунки знову працюватимуть так, як у
+Щоб прибрати модуль, видаліть його в Marketplace або видаліть ресурс чи цей рядок. Лишиться сам файл теми, а повзунки знову працюватимуть так, як у
 Home Assistant.
 
 ## Що модуль змінює, крім вигляду
