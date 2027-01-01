@@ -67,7 +67,7 @@ look. Names are compared with the source of the frontend:
 | 2026.10 and older | | not supported: about twenty places keep the standard look |
 
 The comparison runs every week against the latest release and the development version of the frontend. It finds renamed
-components, classes, attributes, variables and methods. It does not see changes in how a part is built or looks, nor the
+components, classes, parts, attributes, variables and methods. It does not see changes in how a part is built or looks, nor the
 insides of Web Awesome, the library under dialogs, menus and tabs.
 
 ## Accessibility

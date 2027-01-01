@@ -103,7 +103,7 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Opening**: cards arrive one after another, a dialog grows out of the card that opened it.
 - **Dialogs** use the font of the theme.
 
-*Mozok Solid* has the shapes and the calm movement, but none of the light: no glow of any kind, no turning fans, no lit
+*Mozok Solid* has the shapes and the calm movement, but none of the light: nothing glows but the mark of the current page in the sidebar, no turning fans, no lit
 readings, edges or climate tiles, and no cards and dialogs that arrive from somewhere.
 
 With reduced motion switched on in the system nothing of this moves; an alarm keeps its steady tint.
@@ -112,7 +112,7 @@ The file is built from the parts in `module/` by `scripts/build.py`.
 
 An own module rather than card-mod or UIX: nothing else to install, and the styles are applied once per component
 type. Some effects need more: tiles, gauges and readings are looked at when they update, the sun every 4 seconds, the
-pointer once per frame, and after a change of page the document is searched once for components made earlier. The price is that it depends on the inner names of Home
+pointer once per frame, and after a change of page the document is searched twice for components made earlier. The price is that it depends on the inner names of Home
 Assistant's components. If one is renamed, that element goes back to its standard look and nothing breaks.
 
 ## Known limitations
