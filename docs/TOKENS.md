@@ -18,13 +18,25 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
 | `--surface`, dialog layer | `#fefefe` | `#252a2e` | `ha-dialog-surface-background` |
 | `--text`, `--muted`, `--faint` | | | `primary-`, `secondary-`, `disabled-text-color` |
 | `--line` | | | `divider-color`, `ha-card-border-color` |
+| `--a2`, `--a3` (card, dialog) | 0.6, 0.9 | 0.46, 0.88 | `ha-card-background`, `ha-dialog-surface-background` |
+| `--a0` (window) | 0.62 | 0.72 | `app-header-background-color` |
+| `--blur` 32px, saturate 1.5 | | | `ha-card-`, `ha-dialog-surface-`, `app-header-backdrop-filter` |
+| `--edge`, `--shadow`, `--shadow-l` | | | `ha-card-box-shadow`, `dialog-box-shadow` |
+| `--glow` and `body::before` | 0.22 | 0.3 | `ha-panel-background` |
+| `--r-m`, `--r-l` | 22px, 28px | | `ha-card-border-radius`, `ha-dialog-border-radius` |
+| pills | 999px | | `ha-card-features-border-radius`; buttons are pills in Home Assistant already |
 
 ## Decisions
 
 - **Hex, not `oklch()`.** Home Assistant makes `--rgb-*` variables only from hex values and reads chart colours
   as hex or `rgb()`. The build converts the tokens.
-- **Solid surfaces for now.** Card and dialog colours are the Mozok glass already mixed with the window colour.
-  Real transparency and blur come with HMT-5; these values stay as the version without transparency.
+- **Two themes.** *Mozok* is the glass. *Mozok Solid* has the same layers mixed with the window colour, without
+  transparency, blur and glow: Mozok has the same switch, and blur can be heavy for a wall tablet.
+- **`card-background-color` stays solid in both.** Menus, tables and the sidebar use it, and they lie on top of
+  other content. Only `ha-card-background` is translucent: cards, badges and a few panes inside them.
+- **The glow is `ha-panel-background`**, so it is behind every page, not only dashboards. A dashboard with its
+  own background keeps it.
+- **The scrim is a colour, as in Mozok,** instead of the `brightness()` filter Home Assistant uses by default.
 - **"On" is the accent, not amber.** In Mozok a saturated colour means state, selection or action, and the
   warning colour means "attention". A lamp with its own colour still shows that colour. Climate modes, weather
   and alarm states keep their own colours.
@@ -32,7 +44,8 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
   signal. It is yellower than the warning colour, so a sunny day does not look like a problem.
 - **Links in the light mode.** The accent is 4.3:1 on the window background, text should have 4.5:1. Links in
   markdown have their own variable and are a shade darker; all other links use `primary-color`, which stays
-  exactly as in Mozok.
+  exactly as in Mozok. Over the brightest point of the glow the accent drops to about 3.6:1 and links to 4.1:1;
+  ordinary text stays above 4.5:1 everywhere.
 - **Own palettes instead of Home Assistant's formula.** The formula scales lightness from zero, so the darkest
   steps turn black and the quiet background of alerts disappears in the dark mode.
 - **Text on solid state buttons** is black or white, whichever is easier to read. Mozok itself has white on
@@ -40,6 +53,21 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
 - **Energy dashboard colours are left alone.** Their meaning (solar, grid, gas) is a Home Assistant convention.
 
 ## Known limitations
+
+Dialogs and charts keep Roboto: the page and the chart component name that font directly, not through a
+variable. Table digits (`tabular-nums`) and heading weights have no variables either.
+
+Only in *Mozok*, because of the glass:
+
+- The full-screen button of a code editor that sits in a card (developer tools, app settings) fills the card,
+  not the screen: an element with a blurred backdrop holds its fixed children. The blur stays, because without
+  it cards are hard to read on a dashboard with a picture behind.
+- In the trace graph of an automation the connecting lines are visible through the nodes.
+
+*Mozok Solid* has neither.
+
+The sidebar keeps its shape, and the corner radius of its items is the one of all small elements. The floating
+sidebar of Mozok needs more than theme variables.
 
 Home Assistant hardcodes white on top of the accent in a few places (the slider handle, the lock management
 dialogs of Matter and Z-Wave, the map overview). On the light accent of the dark mode it is hard to see, and

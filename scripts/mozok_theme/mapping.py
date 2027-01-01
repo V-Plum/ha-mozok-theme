@@ -25,7 +25,6 @@ COMMON = {
         "history-unknown-color": "var(--mozok-unknown)",
     },
     "Header and sidebar": {
-        "app-header-background-color": "var(--primary-background-color)",
         "app-header-text-color": "var(--primary-text-color)",
         "app-header-border-bottom": "1px solid var(--divider-color)",
         "sidebar-background-color": "var(--card-background-color)",
@@ -49,7 +48,6 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
     """Sections of variables for one mode."""
     accent, ok, warn, crit, unknown = (oklch(*t[k]) for k in ("accent", "ok", "warn", "crit", "unknown"))
     card = blend(t["surface"], t["a2"], t["base"])
-    dialog = blend(t["surface"], t["a3"], t["base"])
     raised = blend(f"#{'ffffff' if dark else '141e32'}", 0.06 if dark else 0.05, card)
     l, c, h = t["accent"]
     ink = t["ink"]
@@ -105,9 +103,7 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "primary-background-color": t["base"],
             "secondary-background-color": raised,
             "card-background-color": card,
-            "ha-card-background": card,
             "clear-background-color": t["base"],
-            "ha-dialog-surface-background": dialog,
             "ha-color-surface-default": card,
             "ha-color-surface-low": t["base"],
             "mdc-dialog-scrim-color": t["scrim"],
@@ -119,6 +115,8 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "scrollbar-thumb-color": f"rgba({ink}, 0.2)",
             "slider-track-color": f"rgba({ink}, 0.14)",
             "input-fill-color": t["hover"],
+            # sticky, rows scroll under it: has to be opaque
+            "table-header-background-color": raised,
             "input-ink-color": t["text"],
             "input-label-ink-color": t["muted"],
             "input-dropdown-icon-color": t["muted"],
