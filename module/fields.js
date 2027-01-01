@@ -93,9 +93,15 @@ const fields = {
     }`,
   // Home Assistant leaves room for a hint below every field, in a row that pushes the field off the middle.
   "hui-entities-card": `
-    #states { --ha-input-padding-bottom: 0px; }`,
+    #states { --ha-input-padding-bottom: 0px; }
+    /* the title is cut at its edge, and a last letter such as "ї" reaches beyond it */
+    .card-header .name { padding-inline-end: 0.15em; }`,
   "hui-input-datetime-entity-row": `
     div.both { min-width: 0; }
     div.both ha-date-input { flex: 1 1 0; min-width: 0; }
-    div.both ha-time-input { flex: none; }`,
+    div.both ha-time-input { flex: none; }
+    /* a date alone: as wide as the date, the rest belongs to the name */
+    div:not(.both) ha-date-input { display: block; width: 10em; }`,
+  "hui-date-entity-row": `
+    ha-date-input { width: 10em; max-width: none; flex: none; }`,
 };

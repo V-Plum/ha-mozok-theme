@@ -183,7 +183,21 @@ const TREE = `
       background-clip: padding-box;
       outline-offset: -6px;
     }`;
+// Editors of a section, a card and a badge: the preview beside the form is a pane as well.
+const PREVIEW = `
+    .element-preview {
+      border: 1px solid var(--divider-color);
+      border-radius: 20px; /* follows the corner of the dialog */
+      margin-inline: var(--ha-space-2);
+    }
+    .content .element-editor { padding-inline-start: var(--ha-space-2); }
+    @media (min-width: 1000px) { .element-preview { margin-inline-start: 0; } }`;
 const dialogs = {
+  "hui-dialog-edit-section": PREVIEW,
+  "hui-dialog-edit-card": PREVIEW,
+  "hui-dialog-edit-badge": `${PREVIEW}
+    .content .element-editor { margin-inline: 0; padding-inline: var(--ha-space-2); }
+    @media (min-width: 1000px) { .content .element-editor { padding-inline-end: var(--ha-space-4); } }`,
   "add-automation-element-dialog": `
     .list-column, .content.column ha-automation-add-from-target {${PANE}
       margin-block: var(--ha-space-3) var(--ha-space-4);
@@ -360,11 +374,17 @@ const fields = {
     }`,
   // Home Assistant leaves room for a hint below every field, in a row that pushes the field off the middle.
   "hui-entities-card": `
-    #states { --ha-input-padding-bottom: 0px; }`,
+    #states { --ha-input-padding-bottom: 0px; }
+    /* the title is cut at its edge, and a last letter such as "ї" reaches beyond it */
+    .card-header .name { padding-inline-end: 0.15em; }`,
   "hui-input-datetime-entity-row": `
     div.both { min-width: 0; }
     div.both ha-date-input { flex: 1 1 0; min-width: 0; }
-    div.both ha-time-input { flex: none; }`,
+    div.both ha-time-input { flex: none; }
+    /* a date alone: as wide as the date, the rest belongs to the name */
+    div:not(.both) ha-date-input { display: block; width: 10em; }`,
+  "hui-date-entity-row": `
+    ha-date-input { width: 10em; max-width: none; flex: none; }`,
 };
 
 // A thinner scale with round ends. Every stroke has a butt end set in place, hence !important. The last level ends with a tiny
@@ -451,8 +471,17 @@ const header = {
     .scrolled .shadow-container { box-shadow: 0 1px 0 var(--divider-color); }`,
   "hass-subpage": SUBPAGE,
   "hass-tabs-subpage": SUBPAGE,
+  // Tabs that do not fit fade out before the arrow, no wider than the space at the sides of a tab: the chosen one stops
+  // right at the edge. Dashboards put the arrow on top of the tabs with a fill that shows on the glass as a dark box.
+  "ha-tab-group": `
+    .tab-group-has-scroll-controls .nav-container { padding-inline: 1.5em !important; }
+    .tab-group-top .nav { mask: linear-gradient(90deg, transparent var(--mozok-fade-left, -16px), #000 calc(var(--mozok-fade-left, -16px) + 16px)
+      calc(100% - var(--mozok-fade-right, -16px) - 16px), transparent calc(100% - var(--mozok-fade-right, -16px))); }
+    .nav-container:dir(ltr):has(.scroll-button-start), .nav-container:dir(rtl):has(.scroll-button-end) { --mozok-fade-left: 0px; }
+    .nav-container:dir(ltr):has(.scroll-button-end), .nav-container:dir(rtl):has(.scroll-button-start) { --mozok-fade-right: 0px; }`,
   // Dashboards scroll under the header: there it turns into glass that fades out at its edges.
   "hui-root": `
+    ha-tab-group::part(scroll-button), .edit-mode ha-tab-group::part(scroll-button) { background: none; }
     .header { background-color: transparent; backdrop-filter: none; }
     .toolbar { border-bottom-color: transparent; }
     :host([scrolled]) .header { box-shadow: none; }
