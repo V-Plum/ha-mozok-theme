@@ -34,6 +34,8 @@ SHOTS = {  # name: (page, dark, width, height)
     "dark-fan": ("#/lovelace/0", True, 700, 760),
     "dark-inputs": ("#/lovelace/0", True, 900, 760),
     "light-inputs": ("#/lovelace/0", False, 900, 760),
+    "dark-parts": ("#/lovelace/0", True, 1000, 1150),
+    "light-parts": ("#/lovelace/0", False, 1000, 1150),
     "dark-phone": ("#/lovelace/0", True, 400, 850),
 }
 APPLY = """(async () => {
@@ -75,7 +77,8 @@ INPUTS = """(async () => {
       unit_of_measurement: 'UAH/kWh'}),
     st('input_number.limit', '50', {friendly_name: 'Alert threshold', min: 0, max: 100, step: 1, mode: 'slider'}),
     st('input_select.zone', 'night', {friendly_name: 'House, day', options: ['day', 'night']}),
-    st('input_datetime.beat', '2027-01-01 02:19:00', {friendly_name: 'Last heartbeat', has_date: true, has_time: true}),
+    st('input_datetime.beat', '2027-01-01 02:19:00', {friendly_name: 'Last heartbeat', has_date: true, has_time: true,
+      year: 2027, month: 1, day: 1, hour: 2, minute: 19, second: 0}),
     st('input_datetime.start', '16:10:00', {friendly_name: 'Start', has_date: false, has_time: true}),
     st('input_text.label', '1798204534', {friendly_name: 'Label', min: 0, max: 100, mode: 'text'}),
     st('input_boolean.auto', 'on', {friendly_name: 'Automatic mode'})];
@@ -98,6 +101,58 @@ INPUTS = """(async () => {
   }));
 })()"""
 EXTRA["dark-inputs"] = EXTRA["light-inputs"] = INPUTS
+# Single components in states which are hard to meet: gauges at both ends of the scale, 12 hours, empty, disabled.
+PARTS = """(async () => {
+  const el = document.querySelector('ha-demo'), helpers = await window.loadCardHelpers();
+  const make = (type, config, states) => {
+    el._updateHass({states: {...el.hass.states, ...states}});
+    const c = helpers.createCardElement({type, ...config}); c.hass = el.hass; return c; };
+  const now = new Date().toISOString(), one = (id, state, attributes) => ({[id]: {entity_id: id, state, attributes,
+    last_changed: now, last_updated: now, context: {id: '1', user_id: null, parent_id: null}}});
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:9;display:flex;flex-wrap:wrap;gap:16px;padding:24px;align-content:flex-start;' +
+    'background:var(--ha-panel-background,var(--primary-background-color));font-family:var(--ha-font-family-body)';
+  const severity = {green: 0, yellow: 75, red: 90};
+  make('gauge', {entity: 'sensor.g'}, {});  // starts loading the component
+  await customElements.whenDefined('hui-gauge-card');
+  for (const extra of [{needle: true, severity}, {severity}, {}]) for (const value of [0, 3, 50, 100]) {
+    const card = make('gauge', {entity: 'sensor.g' + value, name: 'Gauge', min: 0, max: 100, ...extra},
+      one('sensor.g' + value, String(value), {unit_of_measurement: 'W'}));
+    card.style.width = '220px'; box.append(card);
+  }
+  make('button', {entity: 'sensor.g'}, {});
+  await customElements.whenDefined('hui-button-card');
+  for (const name of ['Theme Test Light', 'Short', 'Averyveryverylongsinglename']) {
+    const card = make('button', {entity: 'switch.b', name, show_state: true}, one('switch.b', 'on', {}));
+    card.style.cssText = 'width:122px;height:122px'; box.append(card);
+  }
+  const notes = make('markdown', {content: '`code`\\n\\n```yaml\\ntype: markdown\\n```\\n\\n' + ['info', 'success', 'warning', 'error']
+    .map(t => `<ha-alert alert-type="${t}"${t === 'error' ? ' title="Title"' : ''}>Text</ha-alert>`).join('\\n')}, {});
+  notes.style.width = '300px'; box.append(notes);
+  box.append(make('entities', {entities: [{type: 'buttons', entities: ['switch.b', 'sensor.g3', {entity: 'switch.b', name: 'Name'}]}]}, {}));
+  box.append(make('entities', {entities: ['input_datetime.t']}, one('input_datetime.t', '16:10:00',
+    {friendly_name: 'Loads the fields', has_date: false, has_time: true, hour: 16, minute: 10, second: 0})));
+  el.shadowRoot.append(box);  // inside, so that the cards find the formatters
+  await customElements.whenDefined('ha-base-time-input');
+  const put = (tag, props) => { const e = Object.assign(document.createElement(tag), props); box.append(e); return e; };
+  put('ha-base-time-input', {label: '12 hours', format: 12, hours: 4, minutes: 10, amPm: 'PM', enableSecond: false});
+  for (const value of [0, 5, 40, 100]) {
+    const e = put('ha-control-slider', {value, min: 0, max: 100, showHandle: true});
+    e.style.cssText = 'width:220px;--control-slider-thickness:42px;--control-slider-border-radius:var(--ha-border-radius-pill)';
+  }
+  for (const value of [0, 100]) {
+    const e = put('ha-control-slider', {value, min: 0, max: 100, mode: 'cursor'});
+    e.style.cssText = 'width:220px;--control-slider-thickness:42px;--control-slider-border-radius:var(--ha-border-radius-pill)';
+  }
+  const focused = put('ha-base-time-input', {label: 'Focused', format: 24, hours: 4, minutes: 10});
+  put('ha-input', {label: 'Empty date', type: 'date'});
+  put('ha-input', {label: 'Disabled', value: 'text', disabled: true});
+  put('ha-input', {label: 'Empty text'});
+  await new Promise(r => setTimeout(r, 2500));
+  focused.shadowRoot.querySelector('ha-input')?.focus();
+  await new Promise(r => setTimeout(r, 300));
+})()"""
+EXTRA["dark-parts"] = EXTRA["light-parts"] = PARTS
 AT_ONCE = 4  # browsers
 
 

@@ -28,8 +28,10 @@ In the Mozok repository: `app/src/app.css` (tokens) and `docs/DESIGN.md` (rules)
 
 1. Copy `themes/mozok.yaml` to the `themes` folder of your Home Assistant configuration and run the action
    `frontend.reload_themes`. The configuration needs `frontend: themes: !include_dir_merge_named themes`.
-2. Optional, for nicer fields and the right font in dialogs: copy `www/mozok-theme.js` to `www`, then add
+2. Optional, for nicer fields, round sliders and gauges, and the right font in dialogs: copy `www/mozok-theme.js` to `www`, then add
    `/local/mozok-theme.js` as a *JavaScript module* in Settings > Dashboards > Resources.
+   Resources load with the first dashboard; to have the module on every page from the start, use
+   `frontend: extra_module_url: [/local/mozok-theme.js]` instead (needs a restart).
 3. Choose **Mozok** in your user profile.
 
 ## Development
