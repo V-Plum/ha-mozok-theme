@@ -47,6 +47,7 @@ const glow = glowing({
     }
     /* from right to left Home Assistant turns --value of a horizontal slider round */
     :host(:not([vertical])) .container:dir(rtl):has(.slider-track-bar.start)::before {
+      inset: 0 0 0 auto;
       width: calc(var(--control-slider-thickness) + (1 - var(--value)) * (100% - var(--control-slider-thickness)));
     }
     @container style(--value: 0) {
