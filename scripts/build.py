@@ -31,6 +31,7 @@ PAIRS = [
     *[(text, bg, 4.5) for text in ("primary-text-color", "secondary-text-color", "markdown-link-color")
       for bg in ("primary-background-color", "card-background-color", "ha-card-background", "ha-dialog-surface-background")],
     ("text-primary-color", "primary-color", 4.5),
+    *[(text, "mozok-menu-background", 4.5) for text in ("primary-text-color", "secondary-text-color")],
     # accepted: most links use the accent itself, and the accent stays exactly as in Mozok
     ("primary-color", "primary-background-color", 4.3),
     *[(f"ha-color-on-{n}-loud", f"ha-color-fill-{n}-loud-resting", 4.5) for n in ("danger", "warning", "success")],

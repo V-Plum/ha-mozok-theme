@@ -4,7 +4,7 @@ page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); } }`
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts];
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, shell, touch, pressing, motion, alarms, breathing];
 for (const [name, css] of parts.flatMap(Object.entries)) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`${WHEN} {${css}}`);

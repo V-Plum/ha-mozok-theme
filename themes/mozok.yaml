@@ -76,6 +76,12 @@ Mozok:
       ha-color-on-primary-normal: "#1f689d"
       ha-color-on-primary-quiet: "#2971a7"
       ha-color-fill-primary-loud-hover: "#266ea4"
+      ha-color-fill-primary-quiet-resting: "rgba(51, 122, 176, 0.13)"
+      ha-color-fill-primary-quiet-hover: "rgba(51, 122, 176, 0.2)"
+      ha-color-fill-primary-quiet-active: "rgba(51, 122, 176, 0.13)"
+      ha-color-fill-primary-normal-resting: "rgba(51, 122, 176, 0.18)"
+      ha-color-fill-primary-normal-hover: "rgba(51, 122, 176, 0.26)"
+      ha-color-fill-primary-normal-active: "rgba(51, 122, 176, 0.18)"
       # State
       success-color: "#2a9754"
       warning-color: "#cb7f00"
@@ -122,6 +128,7 @@ Mozok:
       ha-color-form-background: "#eff1f3"
       ha-color-form-background-hover: "#e4e6e8"
       mozok-field-fill: "rgba(20, 30, 50, 0.05)"
+      mozok-menu-background: "#ffffff"
       mozok-field-fill-hover: "rgba(20, 30, 50, 0.08)"
       # Charts: the first three series are the ones Mozok uses
       graph-color-1: "#257de0"
@@ -221,6 +228,12 @@ Mozok:
       ha-color-on-primary-normal: "#7fc5ff"
       ha-color-on-primary-quiet: "#7fc5ff"
       ha-color-fill-primary-loud-hover: "#8bd2ff"
+      ha-color-fill-primary-quiet-resting: "rgba(127, 197, 255, 0.13)"
+      ha-color-fill-primary-quiet-hover: "rgba(127, 197, 255, 0.2)"
+      ha-color-fill-primary-quiet-active: "rgba(127, 197, 255, 0.13)"
+      ha-color-fill-primary-normal-resting: "rgba(127, 197, 255, 0.18)"
+      ha-color-fill-primary-normal-hover: "rgba(127, 197, 255, 0.26)"
+      ha-color-fill-primary-normal-active: "rgba(127, 197, 255, 0.18)"
       # State
       success-color: "#62d286"
       warning-color: "#f2af48"
@@ -267,6 +280,7 @@ Mozok:
       ha-color-form-background: "#272b2d"
       ha-color-form-background-hover: "#313537"
       mozok-field-fill: "rgba(255, 255, 255, 0.06)"
+      mozok-menu-background: "#343a3e"
       mozok-field-fill-hover: "rgba(255, 255, 255, 0.1)"
       # Charts: the first three series are the ones Mozok uses
       graph-color-1: "#338ced"
@@ -418,6 +432,12 @@ Mozok Solid:
       ha-color-on-primary-normal: "#1f689d"
       ha-color-on-primary-quiet: "#2971a7"
       ha-color-fill-primary-loud-hover: "#266ea4"
+      ha-color-fill-primary-quiet-resting: "rgba(51, 122, 176, 0.13)"
+      ha-color-fill-primary-quiet-hover: "rgba(51, 122, 176, 0.2)"
+      ha-color-fill-primary-quiet-active: "rgba(51, 122, 176, 0.13)"
+      ha-color-fill-primary-normal-resting: "rgba(51, 122, 176, 0.18)"
+      ha-color-fill-primary-normal-hover: "rgba(51, 122, 176, 0.26)"
+      ha-color-fill-primary-normal-active: "rgba(51, 122, 176, 0.18)"
       # State
       success-color: "#2a9754"
       warning-color: "#cb7f00"
@@ -464,6 +484,7 @@ Mozok Solid:
       ha-color-form-background: "#eff1f3"
       ha-color-form-background-hover: "#e4e6e8"
       mozok-field-fill: "rgba(20, 30, 50, 0.05)"
+      mozok-menu-background: "#ffffff"
       mozok-field-fill-hover: "rgba(20, 30, 50, 0.08)"
       # Charts: the first three series are the ones Mozok uses
       graph-color-1: "#257de0"
@@ -563,6 +584,12 @@ Mozok Solid:
       ha-color-on-primary-normal: "#7fc5ff"
       ha-color-on-primary-quiet: "#7fc5ff"
       ha-color-fill-primary-loud-hover: "#8bd2ff"
+      ha-color-fill-primary-quiet-resting: "rgba(127, 197, 255, 0.13)"
+      ha-color-fill-primary-quiet-hover: "rgba(127, 197, 255, 0.2)"
+      ha-color-fill-primary-quiet-active: "rgba(127, 197, 255, 0.13)"
+      ha-color-fill-primary-normal-resting: "rgba(127, 197, 255, 0.18)"
+      ha-color-fill-primary-normal-hover: "rgba(127, 197, 255, 0.26)"
+      ha-color-fill-primary-normal-active: "rgba(127, 197, 255, 0.18)"
       # State
       success-color: "#62d286"
       warning-color: "#f2af48"
@@ -609,6 +636,7 @@ Mozok Solid:
       ha-color-form-background: "#272b2d"
       ha-color-form-background-hover: "#313537"
       mozok-field-fill: "rgba(255, 255, 255, 0.06)"
+      mozok-menu-background: "#343a3e"
       mozok-field-fill-hover: "rgba(255, 255, 255, 0.1)"
       # Charts: the first three series are the ones Mozok uses
       graph-color-1: "#338ced"

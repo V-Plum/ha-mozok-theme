@@ -39,6 +39,14 @@ SHOTS = {  # name: (page, dark, width, height)
     "light-parts": ("#/lovelace/0", False, 1000, 1350),
     "dark-activity": ("#/lovelace/0", True, 960, 520),
     "light-activity": ("#/lovelace/0", False, 960, 520),
+    "dark-sidebar": ("#/lovelace/0", True, 1300, 900),
+    "light-sidebar": ("#/lovelace/0", False, 1300, 900),
+    "dark-menu": ("#/lovelace/0", True, 400, 850),
+    "light-menu": ("#/lovelace/0", False, 400, 850),
+    "dark-alerts": ("#/lovelace/0", True, 700, 500),
+    "light-alerts": ("#/lovelace/0", False, 700, 500),
+    "dark-list": ("#/lovelace/0", True, 500, 420),
+    "light-list": ("#/lovelace/0", False, 500, 420),
     "dark-phone": ("#/lovelace/0", True, 400, 850),
 }
 APPLY = """(async () => {
@@ -192,6 +200,43 @@ ACTIVITY = """(async () => {
     e.style.backgroundColor = 'rgba(var(--rgb-primary-text-color), 0.04)'; });
 })()"""
 EXTRA["dark-activity"] = EXTRA["light-activity"] = ACTIVITY
+EXTRA["dark-sidebar"] = EXTRA["light-sidebar"] = "document.querySelector('ha-demo')._updateHass({dockedSidebar: 'docked'})"
+EXTRA["dark-menu"] = EXTRA["light-menu"] = """document.querySelector('ha-demo').shadowRoot.querySelector('home-assistant-main')
+  .dispatchEvent(new CustomEvent('hass-toggle-menu', {bubbles: true, composed: true, detail: {open: true}}))"""
+# What breathes: an alarm that went off, a jammed lock, an error. Next to them a lock that is just locked.
+ALERTS = """(async () => {
+  const el = document.querySelector('ha-demo'), helpers = await window.loadCardHelpers(), now = new Date().toISOString();
+  const states = {'alarm_control_panel.a': 'triggered', 'lock.j': 'jammed', 'lock.l': 'locked'};
+  el._updateHass({states: {...el.hass.states, ...Object.fromEntries(Object.entries(states).map(([id, state]) => [id, {entity_id: id,
+    state, attributes: {friendly_name: id}, last_changed: now, last_updated: now, context: {id: '1', user_id: null, parent_id: null}}]))}});
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:9;display:grid;grid-template-columns:300px 300px;gap:16px;padding:24px;align-content:start;' +
+    'background:var(--ha-panel-background,var(--primary-background-color));font-family:var(--ha-font-family-body)';
+  el.shadowRoot.append(box);
+  for (const config of [...Object.keys(states).map(entity => ({type: 'tile', entity})),
+    {type: 'markdown', content: '<ha-alert alert-type="error">Text</ha-alert>'}]) {
+    const card = helpers.createCardElement(config); card.hass = el.hass; box.append(card);
+  }
+  await new Promise(r => setTimeout(r, 2000));
+  const deep = (root, f) => root.querySelectorAll('*').forEach(e => { f(e); if (e.shadowRoot) deep(e.shadowRoot, f); });
+  deep(box, e => e.getAnimations({subtree: false}).concat(...[...document.getAnimations()].filter(a => a.effect.target === e))
+    .forEach(a => { if (a.animationName === 'mozok-breathe') { a.pause(); a.currentTime = 1800; } }));
+})()"""
+LIST = """(async () => {
+  const el = document.querySelector('ha-demo'), box = document.createElement('div'), list = document.createElement('ha-select');
+  box.style.cssText = 'position:fixed;inset:0;z-index:9;padding:24px;background:var(--ha-panel-background,var(--primary-background-color))';
+  (await window.loadCardHelpers()).createCardElement({type: 'entities', entities: []});
+  Object.assign(list, {label: 'Work mode', value: 'Blink',
+    options: ['Solid', 'Blink', 'Breathe', 'Wipe', 'Sweep', 'Dynamic', 'Rainbow', 'Scan', 'Fade', 'Theater'].map(v => ({value: v, label: v}))});
+  box.append(list); el.shadowRoot.append(box);
+  await new Promise(r => setTimeout(r, 1500));
+  list.shadowRoot.querySelector('ha-dropdown').open = true;
+  await new Promise(r => setTimeout(r, 800));
+  list.shadowRoot.querySelectorAll('ha-dropdown-item')[3].style.backgroundColor =  // as under the pointer
+    'var(--wa-color-neutral-fill-normal)';
+})()"""
+EXTRA["dark-list"] = EXTRA["light-list"] = LIST
+EXTRA["dark-alerts"] = EXTRA["light-alerts"] = ALERTS
 AT_ONCE = 4  # browsers
 
 
@@ -238,6 +283,8 @@ async def shoot(name: str, out: Path, themes: dict, variant: str, module: bool) 
 
                 await call("Emulation.setDeviceMetricsOverride", width=width, height=height,
                            deviceScaleFactor=1, mobile=width < 600)
+                # the same pictures on every computer, also where the system asks for less motion
+                await call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "no-preference"}])
                 await call("Page.navigate", url="https://demo.home-assistant.io/" + page)
                 for _ in range(40):
                     if await js("!!document.querySelector('ha-demo')?.hass?.themes"):

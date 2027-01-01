@@ -67,12 +67,23 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Sliders**: the filled part is as round as the slider, its handle is a dot in the centre of the round end
   (nearer to the end in the big sliders of dialogs, so that the filled part does not mislead).
 - **Big switches**: the knob is quiet while off. **Players** without a cover look like other cards.
-- **Gauges**: round ends of the scale. The end of a value without a needle is round too and reaches half a stroke further.
+- **Gauges**: a thinner scale, 8 instead of 12, with round ends. The end of a value without a needle is round too and reaches half a stroke further.
 - **Button card**: side margins for the name, two lines at most. **Row of buttons**: 40 px high, a circle when there is no name.
 - **Links** in Markdown and in the link row react to the pointer.
 - **Alerts and code blocks**: radius 12 instead of 4.
 - **Activity**: rows are rounded and do not touch the edges of the card; the list ends under the date on top.
+- **Time fields**: the colon stands at the height of the digits, with and without labels.
+- **Menus** are lighter than what lies below them; the chosen row and the one under the pointer are rounded patches.
+- **Sidebar**: a floating pane of glass, 8 px wider than the standard one; the current page is a round mark in the accent.
+- **Cards that do something** get brighter under the mouse and slightly smaller while pressed. Controls inside a card
+  do not press the card.
+- **Movement**: switches end with a small swing, views rise by 6 px when they open, dialogs appear softly.
+- **Attention**: alert cards, error messages, a triggered alarm and a jammed lock breathe slowly. Nothing else moves by itself.
 - **Dialogs** use the font of the theme.
+
+With reduced motion switched on in the system nothing of this moves; an alarm keeps its steady tint.
+
+The file is built from the parts in `module/` by `scripts/build.py`.
 
 An own module rather than card-mod or UIX: nothing else to install, no work per card, and the rules are applied
 once per component type, not by watching the page. The price is that it depends on the inner names of Home
@@ -92,8 +103,7 @@ Only in *Mozok*, because of the glass:
 
 *Mozok Solid* has neither.
 
-The sidebar keeps its shape, and the corner radius of its items is the one of all small elements. The floating
-sidebar of Mozok needs more than theme variables.
+Without the module the sidebar keeps its standard shape: the floating one of Mozok needs more than theme variables.
 
 Home Assistant hardcodes white on top of the accent in a few places (the slider handle, the lock management
 dialogs of Matter and Z-Wave, the map overview). On the light accent of the dark mode it is hard to see, and

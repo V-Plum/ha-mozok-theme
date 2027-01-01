@@ -12,7 +12,7 @@ const fields = {
     :host([appearance="material"]) wa-input:not([disabled])::part(base) {
       background-color: var(--mozok-field-background, var(--mozok-field-fill));
     }
-    :host([appearance="material"]) wa-input.no-label::part(base) { height: 40px; }
+    :host([appearance="material"]) wa-input.no-label::part(base) { height: var(--mozok-field-bare-height, 40px); }
     :host([appearance="material"]) wa-input:not([disabled])::part(base):hover {
       background-color: var(--mozok-field-background, var(--mozok-field-fill-hover));
     }
@@ -29,6 +29,18 @@ const fields = {
     :host([appearance="material"][type="color"]) wa-input::part(label),
     :host([appearance="material"]:focus-within) wa-input::part(label) { padding-top: 8px; }
     :host([appearance="material"]) wa-input::part(input) { min-width: 0; }
+    wa-input { position: relative; }
+    wa-input::after {
+      content: var(--mozok-colon, none);
+      position: absolute;
+      inset-inline-end: -2px;
+      top: calc(6px - 0.04em);
+      line-height: 48px;
+      transform: translateX(50%);
+      color: var(--secondary-text-color);
+      pointer-events: none;
+    }
+    wa-input.no-label::after { top: -0.04em; }
     :host([appearance="material"]) wa-input::part(end) { margin-inline-start: var(--mozok-field-end-gap, 8px); }`,
   "ha-picker-field": `
     .field {
@@ -60,10 +72,14 @@ const fields = {
       --mozok-field-ring: none;
       --mozok-field-focus-ring: none;
       --mozok-field-end-gap: 0px;
+      --mozok-field-bare-height: 48px;
     }
     ha-input { height: 48px; width: 46px; }
     ha-select { margin-inline-end: 0; }
-    .time-separator, .sign, .sign-divider, ha-icon-button { height: 48px; border-bottom: none; background-color: transparent; }`,
+    .time-separator, .sign, .sign-divider, ha-icon-button { height: 48px; border-bottom: none; background-color: transparent; }
+    /* The colon belongs to the digits. Only the field knows how high they stand, so it draws the colon. */
+    .time-separator { font-size: 0; }
+    ha-input:has(+ .time-separator) { --mozok-colon: ":"; }`,
   "ha-labels-picker": `
     ha-chip-set {
       border: none;

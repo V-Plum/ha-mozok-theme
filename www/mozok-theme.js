@@ -127,7 +127,7 @@ const fields = {
     :host([appearance="material"]) wa-input:not([disabled])::part(base) {
       background-color: var(--mozok-field-background, var(--mozok-field-fill));
     }
-    :host([appearance="material"]) wa-input.no-label::part(base) { height: 40px; }
+    :host([appearance="material"]) wa-input.no-label::part(base) { height: var(--mozok-field-bare-height, 40px); }
     :host([appearance="material"]) wa-input:not([disabled])::part(base):hover {
       background-color: var(--mozok-field-background, var(--mozok-field-fill-hover));
     }
@@ -144,6 +144,18 @@ const fields = {
     :host([appearance="material"][type="color"]) wa-input::part(label),
     :host([appearance="material"]:focus-within) wa-input::part(label) { padding-top: 8px; }
     :host([appearance="material"]) wa-input::part(input) { min-width: 0; }
+    wa-input { position: relative; }
+    wa-input::after {
+      content: var(--mozok-colon, none);
+      position: absolute;
+      inset-inline-end: -2px;
+      top: calc(6px - 0.04em);
+      line-height: 48px;
+      transform: translateX(50%);
+      color: var(--secondary-text-color);
+      pointer-events: none;
+    }
+    wa-input.no-label::after { top: -0.04em; }
     :host([appearance="material"]) wa-input::part(end) { margin-inline-start: var(--mozok-field-end-gap, 8px); }`,
   "ha-picker-field": `
     .field {
@@ -175,10 +187,14 @@ const fields = {
       --mozok-field-ring: none;
       --mozok-field-focus-ring: none;
       --mozok-field-end-gap: 0px;
+      --mozok-field-bare-height: 48px;
     }
     ha-input { height: 48px; width: 46px; }
     ha-select { margin-inline-end: 0; }
-    .time-separator, .sign, .sign-divider, ha-icon-button { height: 48px; border-bottom: none; background-color: transparent; }`,
+    .time-separator, .sign, .sign-divider, ha-icon-button { height: 48px; border-bottom: none; background-color: transparent; }
+    /* The colon belongs to the digits. Only the field knows how high they stand, so it draws the colon. */
+    .time-separator { font-size: 0; }
+    ha-input:has(+ .time-separator) { --mozok-colon: ":"; }`,
   "ha-labels-picker": `
     ha-chip-set {
       border: none;
@@ -195,15 +211,112 @@ const fields = {
     div.both ha-time-input { flex: none; }`,
 };
 
-// Round ends of the scale. Every stroke has a butt end set in place, hence !important. The last level ends with a tiny
+// A thinner scale with round ends. Every stroke has a butt end set in place, hence !important. The last level ends with a tiny
 // stroke of its own, so only that one is rounded and the borders between the levels stay straight.
 const gauge = {
   "ha-gauge": `
     .gauge { overflow: visible; }
+    .levels-base, .level, .value { stroke-width: 8; }
+    .levels-base { stroke: color-mix(in srgb, var(--primary-text-color) 9%, transparent); }
     .levels-base, .levels-base + .level, .level:has(+ .needle), .level:has(+ .value), .value { stroke-linecap: round !important; }
     /* that tiny stroke is round on both sides: cut the inner one, or the last level would look longer than it is */
-    .level + .level:has(+ .needle) { clip-path: inset(0 -7px -7px -7px) fill-box; }`,
+    .level + .level:has(+ .needle) { clip-path: inset(0 -5px -5px -5px) fill-box; }`,
 };
+
+// Menus and lists: lighter than what lies below them. The row under the pointer and the chosen one are rounded patches,
+// grey and soft accent, and the text stays easy to read.
+const MENU = `
+      --wa-color-surface-raised: var(--mozok-menu-background);
+      --wa-color-surface-border: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+      --wa-color-neutral-fill-normal: color-mix(in srgb, var(--primary-text-color) 11%, transparent);
+      --wa-border-radius-m: 16px;
+      --wa-border-radius-s: 12px;`;
+const menus = {
+  "ha-dropdown": `
+    :host {${MENU} }
+    #menu { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb-color) transparent; }`,
+  "ha-dropdown-item": `
+    :host {${MENU} }
+    :host([selected]) { color: var(--primary-text-color); }
+    :host([selected]) { background-color: color-mix(in srgb, var(--primary-color) 24%, transparent); }
+    :host([selected]:hover) { background-color: color-mix(in srgb, var(--primary-color) 32%, transparent); }
+    #icon ::slotted(*) { color: var(--secondary-text-color); }
+    :host([selected]) #icon ::slotted(*) { color: var(--primary-color); }`,
+  "ha-list-item-option": `
+    :host([appearance="line"]) .base { border-radius: 12px; }
+    :host([appearance="line"][selected]:not([disabled])) { color: var(--primary-text-color); }`,
+};
+
+// Movement. All of it is left out when the system asks for reduced motion.
+const EASE = "cubic-bezier(0.2, 0, 0, 1)";  // as in Mozok
+
+// A spring that comes to rest: the smaller the damping, the further it swings past the end (0.75: 3 %, 0.6: 9 %).
+const spring = (damping) => {
+  const rate = 6 / damping, wave = rate * Math.sqrt(1 - damping ** 2);
+  const at = (t) => 1 - Math.exp(-6 * t) * (Math.cos(wave * t) + (6 / wave) * Math.sin(wave * t));
+  return `linear(${Array.from({ length: 24 }, (_, i) => at(i / 24).toFixed(3)).join(", ")}, 1)`;
+};
+const SOFT = spring(0.75);
+const LIVELY = spring(0.6);
+
+const moving = (styles) => Object.fromEntries(Object.entries(styles).map(
+  ([name, css]) => [name, `@media (prefers-reduced-motion: no-preference) {${css}}`]));
+
+const motion = moving({
+  "ha-control-switch": `
+    .switch .button { transition: transform 420ms ${SOFT}, background-color 180ms ease-in-out, color 180ms ease-in-out; }`,
+  "ha-switch": `
+    .switch .thumb { transition: translate 380ms ${LIVELY}, scale 300ms ${LIVELY}, background-color 140ms, border-color 140ms; }
+    label:not(.disabled):active .switch .thumb { scale: 1.12; }`,
+  // No swing for the bar itself: at the very end it would leave a gap behind.
+  "ha-control-slider": `
+    .container:not(.pressed) .slider-track-bar { transition: transform 320ms ${EASE}, background-color 180ms ease-in-out; }
+    .slider .slider-track-bar::after { transition: scale 300ms ${LIVELY}; }
+    .pressed .slider .slider-track-bar::after { scale: 1.18; }`,
+  "ha-tile-icon": `
+    :host { transition: transform 320ms ${LIVELY}; }`,
+  "ha-gauge": `
+    .value { transition: stroke-dashoffset 900ms ${EASE}; }
+    .needle { transition: transform 900ms ${EASE}; }`,
+  // A view rises by 6 px when it opens, as the pages of Mozok do.
+  "hui-root": `
+    hui-view-container > hui-view { animation: mozok-rise 220ms ${EASE}; }
+    @keyframes mozok-rise { from { opacity: 0; transform: translateY(6px); } }`,
+  "wa-dialog": `
+    .dialog.show { animation: mozok-dialog var(--show-duration) ${EASE}; }
+    .dialog.hide { animation: mozok-dialog var(--hide-duration) ease reverse; }
+    @keyframes mozok-dialog { from { opacity: 0; translate: 0 10px; scale: 0.97; } }`,
+  "wa-drawer": `
+    .drawer.show { animation-timing-function: ${EASE} !important; }`,
+});
+
+// Only what really needs attention breathes, slowly: alert cards, error messages, a triggered alarm, a jammed lock.
+const ALARM = `ha-card:has(ha-tile-icon:is([data-domain="alarm_control_panel"][data-state="triggered"], [data-domain="lock"][data-state="jammed"]))`;
+const alarms = {  // the tint itself stays without motion; the icon no longer blinks, it used to vanish every second
+  "hui-tile-card": `
+    ${ALARM}::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-color: var(--tile-color);
+      opacity: 0.12;
+      pointer-events: none;
+    }
+    ${ALARM} ha-tile-container { position: relative; }
+    ${ALARM} { --ha-tile-info-secondary-color: var(--primary-text-color); }
+    ${ALARM} :is(ha-tile-icon, ha-state-icon) { animation: none !important; }`,
+};
+const breathing = moving({
+  "hui-alert-card": `
+    :host { --ha-alert-pulse-duration: 1.8s; --ha-alert-pulse-opacity: 0.24; }`,
+  "ha-alert": `
+    .issue-type.error::after { animation: mozok-breathe 3.6s ease-in-out infinite; }
+    @keyframes mozok-breathe { 50% { opacity: 0.24; } }`,
+  "hui-tile-card": `
+    ${ALARM}::before { animation: mozok-breathe 3.6s ease-in-out infinite; }
+    @keyframes mozok-breathe { 50% { opacity: 0.24; } }`,
+});
 
 // A player without a cover is a card like all others, with a touch of the accent while it is on, not a solid slab.
 const players = {
@@ -220,13 +333,88 @@ const players = {
     :host { height: 1.4em; }`,
 };
 
+// The sidebar is a pane of glass that floats over the page, the current page a round mark in the accent colour. Every
+// layout reads the width of the sidebar from one variable, so the distance to the edges is added there.
+const shell = {
+  "home-assistant-main": `
+    :host(:not([modal])) { --ha-sidebar-width: calc(64px + var(--safe-area-inset-left, 0px)); }
+    :host([expanded]:not([modal])) { --ha-sidebar-width: calc(264px + var(--safe-area-inset-left, 0px)); }`,
+  "ha-drawer": `
+    .sidebar-shell { padding: 8px 0; padding-inline-start: 8px; border: none; }
+    wa-drawer::part(dialog) { border-start-end-radius: 28px; border-end-end-radius: 28px; }`,
+  "ha-sidebar": `
+    :host(:not([narrow])) {
+      border-radius: 28px;
+      background: var(--ha-card-background);
+      backdrop-filter: var(--ha-card-backdrop-filter);
+      box-shadow: var(--ha-card-box-shadow), inset 0 0 0 1px var(--divider-color);
+    }
+    /* the name stays level with the title of the page */
+    :host(:not([narrow])) .menu { height: calc(var(--header-height) - 8px + var(--safe-area-inset-top, 0px)); }
+    .menu { border-bottom-color: transparent; background-color: transparent; }
+    ha-list-item-button, ha-list-item-button.selected::before { border-radius: var(--ha-border-radius-pill); }
+    ha-list-item-button { --ha-list-item-focus-radius: var(--ha-border-radius-pill); }
+    ha-list-item-button.selected { box-shadow: 0 6px 18px color-mix(in srgb, var(--primary-color) 28%, transparent); }
+    ha-list-item-button.selected::before { background-color: var(--primary-color); opacity: 1; }
+    ha-list-item-button.selected::part(headline),
+    ha-list-item-button.selected ha-icon[slot="start"],
+    ha-list-item-button.selected ha-svg-icon[slot="start"] { color: var(--text-primary-color); }
+    ha-list-item-button.selected .badge { background-color: var(--text-primary-color); color: var(--primary-color); }`,
+};
+
+// Cards that do something answer to the pointer: brighter under the mouse, slightly smaller while pressed. CSS alone
+// cannot tell them from the others, because in a tile the part that reacts is inside another component.
+const touch = {
+  "ha-card": `
+    :host([data-mozok-hover]) {
+      border-color: color-mix(in srgb, var(--primary-text-color) 18%, transparent);
+      box-shadow: var(--ha-card-box-shadow), inset 0 0 0 999px color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+    }`,
+};
+const pressing = moving({
+  "ha-card": `
+    :host { transition: all 300ms ease-out, scale 320ms ${SOFT} !important; }
+    :host([data-mozok-press]) { scale: 0.98; transition: all 300ms ease-out, scale 140ms ${EASE} 40ms !important; }`,
+});
+
+const CONTROLS = "a, button, input, select, [role=button], [role=slider], [role=switch], [role=link]";
+
+/** The card under the pointer, if a click here would be a click on the card and not on a control inside it. */
+function liveCard(event) {
+  let whole = false;
+  for (const el of event.composedPath()) {
+    if (!(el instanceof Element)) continue;
+    if (el.localName === "ha-card") return whole || el.matches("[role=button], .action, .clickable") ? el : null;
+    if (el.matches(".background[role=button]")) whole = true;
+    else if (el.matches(CONTROLS)) return null;
+  }
+  return null;
+}
+
+function mark(name) {
+  let current = null;
+  return (card) => {
+    if (card === current) return;
+    current?.removeAttribute(name);
+    card?.setAttribute(name, "");
+    current = card;
+  };
+}
+const hover = mark("data-mozok-hover");
+const press = mark("data-mozok-press");
+const on = (names, listener) => names.forEach((n) => window.addEventListener(n, listener, { capture: true, passive: true }));
+on(["pointerover"], (e) => hover(e.pointerType === "mouse" ? liveCard(e) : null));
+on(["pointerdown"], (e) => press(e.button === 0 ? liveCard(e) : null));
+on(["pointerup", "pointercancel", "dragstart", "blur"], () => press(null));
+document.documentElement.addEventListener("pointerleave", () => hover(null));
+
 // Dialogs hang on <body>, where Home Assistant names Roboto directly.
 const page = new CSSStyleSheet();
 page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); } }`);
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts];
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, shell, touch, pressing, motion, alarms, breathing];
 for (const [name, css] of parts.flatMap(Object.entries)) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`${WHEN} {${css}}`);
