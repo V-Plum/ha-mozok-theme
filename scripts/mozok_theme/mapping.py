@@ -1,5 +1,5 @@
 """Mozok token -> Home Assistant variable. The reasons are in docs/TOKENS.md."""
-from .color import blend, contrast, oklch, palette
+from .color import blend, contrast, oklch, palette, rgba
 
 # The same in both modes: references only, so they follow the mode's colours.
 COMMON = {
@@ -69,9 +69,13 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "accent-color": accent,
             "text-accent-color": t["on_accent"],
             # plain and filled buttons: palette steps give a second, duller blue in the dark mode
-            "ha-color-on-primary-normal": accent if dark else oklch(l - 0.06, c, h),
-            "ha-color-on-primary-quiet": accent if dark else oklch(l - 0.03, c, h),
+            "ha-color-on-primary-normal": accent if dark else oklch(l - 0.09, c, h),
+            "ha-color-on-primary-quiet": accent if dark else oklch(l - 0.06, c, h),
             "ha-color-fill-primary-loud-hover": oklch(l + (0.04 if dark else -0.04), c, h),
+            # chosen rows, tonal buttons: a veil of the accent, as in Mozok, instead of a palette step (navy when dark)
+            **{f"ha-color-fill-primary-{kind}-{state}": rgba(accent, alpha) for kind, state, alpha in (
+                ("quiet", "resting", 0.1), ("quiet", "hover", 0.15), ("quiet", "active", 0.1),
+                ("normal", "resting", 0.15), ("normal", "hover", 0.21), ("normal", "active", 0.15))},
         },
         "State": {
             "success-color": ok,
@@ -127,6 +131,8 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "ha-color-form-background-hover": blend(t["text"], 0.05, raised),
             # for the module only: Home Assistant paints its field colour in layers, a translucent one gives stripes
             "mozok-field-fill": t["hover"],
+            # menus lie on top of cards and dialogs, so when dark they are lighter than both
+            "mozok-menu-background": blend(t["text"], 0.06, t["surface"]) if dark else t["surface"],
             "mozok-field-fill-hover": f"rgba({ink}, {0.1 if dark else 0.08})",
         },
         "Charts: the first three series are the ones Mozok uses": {

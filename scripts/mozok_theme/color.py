@@ -54,3 +54,7 @@ STEPS = {
 
 def palette(c: float, h: float) -> dict[int, str]:
     return {step: oklch(l, c * share, h) for step, (l, share) in STEPS.items()}
+
+
+def rgba(hex_: str, alpha: float) -> str:
+    return f"rgba({', '.join(map(str, to_rgb(hex_)))}, {round(alpha, 3)})"

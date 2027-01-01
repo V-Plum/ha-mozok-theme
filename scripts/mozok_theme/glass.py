@@ -1,12 +1,8 @@
 """Surfaces of the two variants: layered glass over a soft glow, or the same layers without transparency."""
-from .color import blend, oklch, to_rgb
+from .color import blend, oklch, rgba
 from .tokens import BLUR, HUE
 
 SCRIM = 0.32  # how dark Home Assistant makes the page behind a dialog
-
-
-def _rgba(hex_: str, alpha: float) -> str:
-    return f"rgba({', '.join(map(str, to_rgb(hex_)))}, {round(alpha, 3)})"
 
 
 def glow_colours(t: dict) -> tuple[tuple[str, float], tuple[str, float]]:
@@ -15,7 +11,7 @@ def glow_colours(t: dict) -> tuple[tuple[str, float], tuple[str, float]]:
 
 
 def _glow(t: dict) -> str:
-    accent, second = (_rgba(*c) for c in glow_colours(t))
+    accent, second = (rgba(*c) for c in glow_colours(t))
     # "fixed" on every layer: panes inside a page repeat this background and must continue the same picture
     return (f"radial-gradient(52vw 46vh at 88% 4%, {accent}, transparent 70%) fixed, "
             f"radial-gradient(44vw 50vh at 30% 108%, {second}, transparent 70%) fixed, {t['base']} fixed")
@@ -26,13 +22,13 @@ def surfaces(t: dict, glass: bool) -> dict[str, dict[str, str]]:
     blur = BLUR if glass else "none"
 
     def layer(alpha):
-        return _rgba(t["surface"], alpha) if glass else blend(t["surface"], alpha, t["base"])
+        return rgba(t["surface"], alpha) if glass else blend(t["surface"], alpha, t["base"])
 
     return {
         "Glass" if glass else "The glass layers without transparency": {
             "ha-panel-background": _glow(t) if glass else t["base"],
             "ha-panel-toolbar-background": t["base"],
-            "app-header-background-color": _rgba(t["base"], t["a0"]) if glass else t["base"],
+            "app-header-background-color": rgba(t["base"], t["a0"]) if glass else t["base"],
             "app-header-backdrop-filter": blur,
             "ha-card-background": layer(t["a2"]),
             "ha-card-backdrop-filter": blur,

@@ -28,7 +28,7 @@ In the Mozok repository: `app/src/app.css` (tokens) and `docs/DESIGN.md` (rules)
 
 1. Copy `themes/mozok.yaml` to the `themes` folder of your Home Assistant configuration and run the action
    `frontend.reload_themes`. The configuration needs `frontend: themes: !include_dir_merge_named themes`.
-2. Optional, for nicer fields, round sliders and gauges, and the right font in dialogs: copy `www/mozok-theme.js` to `www`, then add
+2. Optional, for the floating sidebar, nicer fields, menus, sliders and gauges, movement, and the right font in dialogs: copy `www/mozok-theme.js` to `www`, then add
    `/local/mozok-theme.js` as a *JavaScript module* in Settings > Dashboards > Resources.
    Resources load with the first dashboard; to have the module on every page from the start, use
    `frontend: extra_module_url: [/local/mozok-theme.js]` instead (needs a restart).
@@ -36,11 +36,11 @@ In the Mozok repository: `app/src/app.css` (tokens) and `docs/DESIGN.md` (rules)
 
 ## Development
 
-`themes/mozok.yaml` is generated, do not edit it by hand.
+`themes/mozok.yaml` and `www/mozok-theme.js` are generated, do not edit them by hand. The parts of the module are in `module/`.
 
 ```
-python scripts/build.py             # build the theme and check the contrast
-python scripts/build.py --check     # only check that the file is up to date
+python scripts/build.py             # build both files and check the contrast
+python scripts/build.py --check     # only check that they are up to date
 python scripts/preview.py <folder>  # screenshots on the public Home Assistant demo
 ```
 
