@@ -2,8 +2,8 @@
 
 python scripts/build.py                     write the theme
 python scripts/build.py --check             fail if the file is out of date or the contrast is too low
-python scripts/build.py --frontend <dir>    also check the variable names against a checkout of
-                                            home-assistant/frontend (the folder that holds src/)
+python scripts/build.py --frontend <dir>    also check that a checkout of home-assistant/
+                                            frontend (the folder with src/) reads every variable
 """
 import argparse
 import re
@@ -19,12 +19,17 @@ MODES = {"light": mode(tokens.LIGHT, dark=False), "dark": mode(tokens.DARK, dark
 
 # text variable, background variable, minimum ratio (WCAG AA: 4.5 text, 3 icons and large shapes)
 PAIRS = [
-    *[(text, bg, 4.5) for text in ("primary-text-color", "secondary-text-color", "ha-color-text-link")
+    *[(text, bg, 4.5) for text in ("primary-text-color", "secondary-text-color", "markdown-link-color")
       for bg in ("primary-background-color", "card-background-color", "ha-dialog-surface-background")],
     ("text-primary-color", "primary-color", 4.5),
+    # accepted: most links use the accent itself, and the accent stays exactly as in Mozok
+    ("primary-color", "primary-background-color", 4.3),
     *[(f"ha-color-on-{n}-loud", f"ha-color-fill-{n}-loud-resting", 4.5) for n in ("danger", "warning", "success")],
-    *[(c, "card-background-color", 3) for c in ("success-color", "warning-color", "error-color", "primary-color", "mozok-unknown")],
+    *[(c, "card-background-color", 3) for c in ("success-color", "warning-color", "error-color", "amber-color", "mozok-unknown")],
 ]
+
+# names the frontend puts together in code, whole palettes, and our own variables
+COMPUTED = re.compile(r"state-|graph-color-|mozok-|ha-color-(primary|neutral|red|orange|green)-\d\d$")
 
 
 def render() -> str:
@@ -54,11 +59,10 @@ def problems(frontend: Path | None) -> list[str]:
                 found.append(f"{m}: {text} on {bg} is {ratio:.2f}, needs {least}")
     if frontend:
         source = "\n".join(p.read_text("utf-8") for p in (frontend / "src").rglob("*.ts"))
-        known = set(re.findall(r"--([a-zA-Z0-9_-]+)", source))
+        # a definition is not enough: the variable has to be read somewhere
+        read = set(re.findall(r"""(?:var\(\s*|["'`])--([a-zA-Z0-9_-]+)""", source))
         used = set(flat["light"]) | {k for s in COMMON.values() for k in s}
-        # graph-color-N is assembled in code, --mozok-* are our own
-        found += [f"unknown to the frontend: {k}" for k in sorted(used - known)
-                  if not k.startswith(("graph-color-", "mozok-"))]
+        found += [f"never read by the frontend: {k}" for k in sorted(used - read) if not COMPUTED.match(k)]
     return found
 
 

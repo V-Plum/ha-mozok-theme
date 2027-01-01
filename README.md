@@ -34,6 +34,8 @@ python scripts/build.py --check     # only check that the file is up to date
 python scripts/preview.py <folder>  # screenshots on the public Home Assistant demo
 ```
 
+`preview.py` needs Chrome and the Python packages `pyyaml` and `websockets`; `build.py` needs only Python.
+
 How the tokens map to Home Assistant variables, and why: [docs/TOKENS.md](docs/TOKENS.md).
 
 ## License

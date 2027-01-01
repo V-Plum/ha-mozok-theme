@@ -13,6 +13,14 @@ COMMON = {
         "state-cover-active-color": "var(--primary-color)",
         "state-fan-active-color": "var(--primary-color)",
         "state-media_player-active-color": "var(--primary-color)",
+        "state-valve-active-color": "var(--primary-color)",
+        "state-humidifier-on-color": "var(--primary-color)",
+        "state-vacuum-active-color": "var(--primary-color)",
+        "state-lawn_mower-active-color": "var(--primary-color)",
+        "state-person-active-color": "var(--primary-color)",
+        "state-device_tracker-active-color": "var(--primary-color)",
+        # orange by default, which is "attention" here
+        "state-climate-dry-color": "var(--teal-color)",
         "state-icon-color": "var(--secondary-text-color)",
         "history-unknown-color": "var(--mozok-unknown)",
     },
@@ -23,7 +31,6 @@ COMMON = {
         "sidebar-background-color": "var(--card-background-color)",
         "sidebar-text-color": "var(--primary-text-color)",
         "sidebar-icon-color": "var(--secondary-text-color)",
-        "sidebar-selected-text-color": "var(--ha-color-text-link)",
         "sidebar-selected-icon-color": "var(--primary-color)",
     },
     "Accent buttons": {
@@ -61,9 +68,11 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "light-primary-color": blend(accent, 0.24, card),
             "text-light-primary-color": t["text"],
             "dark-primary-color": oklch(l - 0.08, c, h),
-            "darker-primary-color": oklch(l - 0.16, c, h),
             "accent-color": accent,
             "text-accent-color": t["on_accent"],
+            # plain and filled buttons: palette steps give a second, duller blue in the dark mode
+            "ha-color-on-primary-normal": accent if dark else oklch(l - 0.06, c, h),
+            "ha-color-on-primary-quiet": accent if dark else oklch(l - 0.03, c, h),
             "ha-color-fill-primary-loud-hover": oklch(l + (0.04 if dark else -0.04), c, h),
         },
         "State": {
@@ -74,7 +83,8 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "mozok-unknown": unknown,
             "green-color": ok,
             "orange-color": warn,
-            "amber-color": warn,
+            # sun, sunny weather, "marginal" signal: yellower than the warning, so the two stay apart
+            "amber-color": oklch(*t["amber"]),
             "red-color": crit,
             "blue-color": v1,
             "teal-color": v3,
@@ -88,8 +98,8 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "ha-color-text-primary": t["text"],
             "ha-color-text-secondary": t["muted"],
             "ha-color-text-disabled": t["faint"],
-            # the light accent is 4.3:1 on the window, a shade darker passes as text
-            "ha-color-text-link": accent if dark else oklch(l - 0.03, c, h),
+            # the light accent is 4.3:1 on the window; markdown is the only place with its own link colour
+            "markdown-link-color": accent if dark else oklch(l - 0.03, c, h),
         },
         "Surfaces: window, card, dialog": {
             "primary-background-color": t["base"],
@@ -105,7 +115,6 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
         "Lines and fields": {
             "divider-color": t["line"],
             "outline-color": f"rgba({ink}, 0.14)",
-            "outline-hover-color": f"rgba({ink}, 0.28)",
             "ha-card-border-color": t["line"],
             "scrollbar-thumb-color": f"rgba({ink}, 0.2)",
             "slider-track-color": f"rgba({ink}, 0.14)",
