@@ -24,6 +24,9 @@ const answering = glowing({
       }
       /* a card that hides what sticks out would cut the light off its own border */
       :host([data-mozok-edge][data-mozok-clips]) { overflow: clip !important; overflow-clip-margin: border-box !important; }
+      /* a card with something to scroll: the ring would scroll along and bring scrollbars of its own, so the border itself lights up */
+      :host([data-mozok-edge][data-mozok-scrolls]) { border-color: color-mix(in srgb, var(--primary-color) 55%, transparent) !important; }
+      :host([data-mozok-edge][data-mozok-scrolls])::after { display: none; }
       @keyframes mozok-edge { from { opacity: 0; } }
     }`,
 });
@@ -33,7 +36,14 @@ for (const name of ["--mozok-x", "--mozok-y"]) {
   try { CSS.registerProperty({ name, syntax: "<length>", inherits: false, initialValue: "0px" }); } catch { /* done before */ }
 }
 const markEdge = mark("data-mozok-edge");
-let edgeFrame = 0, edged = null, free = false;
+let edgeFrame = 0, edged = null, free = false, overflow = "";
+// Asked again at every move: a list can grow under the mouse, and it has to stay scrollable. 2px are the ring itself.
+const fitEdge = (card) => {
+  const scrolls = /auto|scroll/.test(overflow)
+    && (card.scrollHeight > card.clientHeight + 2 || card.scrollWidth > card.clientWidth + 2);
+  card.toggleAttribute("data-mozok-scrolls", scrolls);
+  card.toggleAttribute("data-mozok-clips", !scrolls && /^(hidden|auto|scroll)/.test(overflow));
+};
 on(["pointermove"], (e) => {
   if (e.pointerType !== "mouse" || edgeFrame || !alive) return;
   const card = e.composedPath().find((el) => el.localName === "ha-card") ?? null;
@@ -42,10 +52,13 @@ on(["pointermove"], (e) => {
     if (card !== edged) {  // alarms and error cards already use this box for their own light: leave it to them
       // and a heading is a card without an edge
       free = !!card && getComputedStyle(card, "::after").content === "none" && getComputedStyle(card).borderTopWidth !== "0px";
-      if (free) card.toggleAttribute("data-mozok-clips", getComputedStyle(card).overflowX === "hidden");
+      if (free) {
+        overflow = getComputedStyle(card).overflow;
+        fitEdge(card);
+      }
       markEdge(free ? card : null);
       edged = card;
-    }
+    } else if (free) fitEdge(card);
     if (!free) return;
     const { left, top } = card.getBoundingClientRect();
     card.style.setProperty("--mozok-x", `${Math.round(e.clientX - left)}px`);
