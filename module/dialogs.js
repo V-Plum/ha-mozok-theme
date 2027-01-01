@@ -21,20 +21,23 @@ const TREE = `
 const dialogs = {
   "add-automation-element-dialog": `
     .list-column, .content.column ha-automation-add-from-target {${PANE}
-      margin: var(--ha-space-3) 0 var(--ha-space-4) var(--ha-space-4);
+      margin-block: var(--ha-space-3) var(--ha-space-4);
+      margin-inline: var(--ha-space-4) 0;
     }
     ha-bottom-sheet .list-column, ha-bottom-sheet .content.column ha-automation-add-from-target {
       margin: var(--ha-space-3) var(--ha-space-4);
     }
-    /* on a phone the longer names take two lines */
-    ha-bottom-sheet ha-button-toggle-group { --mozok-toggle-height: 34px; }
     ha-dialog .content:not(.column) ha-automation-add-items {${PANE}
-      margin: var(--ha-space-3) var(--ha-space-4) var(--ha-space-4) var(--ha-space-3);
+      margin-block: var(--ha-space-3) var(--ha-space-4);
+      margin-inline: var(--ha-space-3) var(--ha-space-4);
       overflow: hidden;
       min-height: 0;
-    }`,
+    }
+    /* "Blocks" has no list beside it */
+    ha-dialog .content:not(.column) .list-column.hidden + ha-automation-add-items { margin-inline-start: var(--ha-space-4); }`,
   "ha-automation-add-items": `
     .items.blank:not(.error) { background-color: transparent; }
+    .items.error { margin-block-start: var(--ha-space-3); }
     .items-title { background-color: var(--mozok-title-fill, var(--card-background-color)); }
     .selected-target { border-radius: var(--ha-border-radius-pill); padding-inline: var(--ha-space-1) var(--ha-space-3); }`,
   "ha-automation-row-targets": `
@@ -46,18 +49,28 @@ const dialogs = {
   "ha-automation-add-search": `
     .sections { padding-inline: var(--ha-space-4); }
     .search-results, .empty-search {${PANE}
-      margin: var(--ha-space-3) var(--ha-space-4) var(--ha-space-4);
+      margin: var(--ha-space-3) var(--ha-space-4) max(var(--safe-area-inset-bottom), var(--ha-space-4));
     }`,
   "dialog-add-integration": `
     .groups, .subcategories, .list.boxed, .empty-search {${PANE} }${TREE}${CHOSEN(".groups:not(.narrow) .selected")}
-    .content:not(.single) > .items {${PANE}
-      margin: 0 var(--ha-space-4) var(--ha-space-4) var(--ha-space-3);
+    .content:not(.single) > .pane + .items {${PANE}
+      margin-block: 0 var(--ha-space-4);
+      margin-inline: var(--ha-space-3) var(--ha-space-4);
       overflow: hidden;
     }`,
+  // titles here scroll with the page, so they need no fill
+  "hui-suggestion-picker": `
+    :host { --mozok-title-fill: transparent; }`,
+  "hui-badge-suggestion-picker": `
+    :host { --mozok-title-fill: transparent; }`,
   // the list of entities beside the cards that suit them
   "hui-suggestion-entity-tree": `
     :host { --mozok-title-fill: transparent; }
-    ha-combo-box-item { clip-path: inset(2px 4px round 18px); }`,
+    ha-combo-box-item { clip-path: inset(2px 4px round 18px); }
+    .search-results { --mozok-chosen-shape: inset(2px 4px round 18px); }`,
+  // the rows found by the search above are drawn in here
+  "ha-list-virtualized": `
+    [aria-current="true"] > ha-combo-box-item { clip-path: var(--mozok-chosen-shape, none); }`,
   // One of several: a round track with a round patch in it, as in Mozok.
   "ha-button-toggle-group": `
     wa-button-group::part(base) {
@@ -74,8 +87,10 @@ const dialogs = {
       --_button-end-start-radius: 17px;
       --_button-end-end-radius: 17px;
     }
-    :host([size="s"]) ha-button { --ha-button-height: var(--mozok-toggle-height, 26px); }
-    ha-button[appearance="filled"] { --wa-color-fill-normal: transparent; }`,
+    :host([size="s"]) ha-button { --ha-button-height: 26px; }
+    /* on a phone the longer names take two lines */
+    @media (max-width: 600px) { :host([size="s"]) ha-button { --ha-button-height: 34px; } }
+    ha-button[appearance="filled"] { --wa-color-fill-normal: transparent; --ha-color-fill-disabled-normal-resting: transparent; }`,
   // The tabs of a trace have a line of their own; the bar behind them is not needed.
   "ha-automation-trace": `
     ha-tab-group { background: none; border-bottom: none; }`,
