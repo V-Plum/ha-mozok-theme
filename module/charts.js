@@ -29,12 +29,15 @@ const calmAxes = (theme, read) => {
   return theme;
 };
 
-const asLine = (series, alone, read) => {
+const asLine = (series, mains, read) => {
+  const alone = mains === 1;
   const colour = series.color;
   const thin = (series.lineStyle?.width ?? 1.5) === 1.5;  // 0 is an area without a line
+  const edge = mains > 0 && series.stack?.startsWith("band-");  // minimum or maximum: thinner than their average and below it
   return {
     ...series,
-    lineStyle: { ...series.lineStyle, ...(thin && { width: alone ? 2 : 1.5 }), cap: "round", join: "round" },
+    ...(alone && !edge && { z: 3 }),
+    lineStyle: { ...series.lineStyle, ...(thin && { width: edge ? 1 : alone ? 2 : 1.5 }), cap: "round", join: "round" },
     areaStyle: series.areaStyle ?? (alone && !series.stack && !series.lineStyle?.type && /^#[0-9a-f]{6}/i.test(colour) ? { color: fade(colour.slice(0, 7)), origin: "start" } : undefined),
     // shown for the point under the pointer only; among several lines it would catch the pointer and raise its line
     ...(alone && series.symbol === "circle" && !series.showSymbol && thin && {
@@ -83,11 +86,11 @@ customElements.whenDefined("ha-chart-base").then(({ prototype }) => {
     const made = list.call(this);
     const read = reader(getComputedStyle(this));
     if (read("--mozok-module") !== "1" || !Array.isArray(made)) return made;
-    // the band between minimum and maximum belongs to its line
-    const alone = made.filter((s) => s.type === "line" && !s.stack?.startsWith("band-")).length === 1;
+    // the band between minimum and maximum belongs to its line, an empty series is there for the legend only
+    const mains = made.filter((s) => s.type === "line" && s.data?.length && !s.stack?.startsWith("band-")).length;
     const lit = read("--mozok-halo") === "1";
     try {
-      return made.map((s) => (s.type === "line" ? asLine(s, alone, read) : s.type === "bar" ? asBar(s, lit)
+      return made.map((s) => (s.type === "line" ? asLine(s, mains, read) : s.type === "bar" ? asBar(s, lit)
         : s.type === "custom" && s.renderItem ? asStrip(s, read) : s));
     } catch { return made; }
   };
