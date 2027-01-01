@@ -59,7 +59,17 @@ frontend:
 
 ### Module (optional)
 
-The Marketplace installs only the theme file from this repository, the module is added by hand:
+The Marketplace takes one type of content per repository, so the module has [its own](https://github.com/V-Plum/ha-mozok-theme-module):
+
+[![Open your Home Assistant instance and open the module in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=V-Plum&repository=ha-mozok-theme-module&category=plugin)
+
+After installing it, reload the page; on a phone close the app and open it again. The module then
+loads with the first dashboard; to have it on every page from the start, use the loader described below instead.
+
+If you added the module by hand before, remove that copy first, because the copy that loads first wins: the resource, or the line
+in `configuration.yaml` followed by a restart of Home Assistant, and the files in `www`.
+
+By hand, instead of the Marketplace:
 
 1. Copy `mozok-theme.js` from the [latest release](https://github.com/V-Plum/ha-mozok-theme/releases/latest) to the `www` folder
    of your configuration. If that folder is new, restart Home Assistant.
@@ -77,8 +87,8 @@ frontend:
     - /local/mozok-theme-loader.js?v=1  # raise the number if this file itself ever changes
 ```
 
-To remove it, delete the resource or that line. What stays is the theme file alone, and sliders work in
-Home Assistant's own way again.
+To remove the module, uninstall it in the Marketplace, or delete the resource, or delete that line and restart Home Assistant.
+What stays is the theme file alone, and sliders work in Home Assistant's own way again.
 
 ## What the module changes besides the look
 
@@ -136,6 +146,8 @@ the theme is made with. The weekly run takes the latest and the development vers
 
 Pull requests that change the look get pictures of every page that differs, drawn with the old and the new version at the
 same time. A release is a tag: add a section to [CHANGELOG.md](CHANGELOG.md), then push `v1.2.3`.
+After that, run the *Release* workflow of [ha-mozok-theme-module](https://github.com/V-Plum/ha-mozok-theme-module) with the
+same tag: it publishes the module there.
 
 How the tokens map to Home Assistant variables, and why: [docs/TOKENS.md](docs/TOKENS.md).
 
