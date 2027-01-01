@@ -42,9 +42,13 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
   and alarm states keep their own colours.
 - **`amber-color` is not a Mozok token.** Home Assistant uses it for the sun, sunny weather and a marginal
   signal. It is yellower than the warning colour, so a sunny day does not look like a problem.
-- **Accents.** The five other accents of Mozok are themes of their own ("Mozok Teal" and so on): Home Assistant has no
+- **Accents.** Four of the five other accents of Mozok are themes of their own ("Mozok Teal" and so on): Home Assistant has no
   setting a theme could read. Teal and green are 0.025 darker than in Mozok when light, or white text on them would be
   below 4.5:1. Colours of states and charts are the same in all of them.
+  *Amber* is left out: in the dark mode it is `#efaf6f` next to the warning `#f2af48`, and a lamp that is on would look
+  like a problem. Its warning colour cannot move away either, yellow (sunny) is on one side and red on the other. The
+  build now demands a distance of 10 (OKLab, times 100) between an accent and the warning and critical colours; Amber had 3.7.
+  *Green* is close to the success colour (4.7 in the dark mode). It stays: "on" and "fine" do not contradict each other.
 - **Links in the light mode.** The accent is 4.3:1 on the window background, text should have 4.5:1. Links in
   markdown have their own variable and are a shade darker; all other links use `primary-color`, which stays
   exactly as in Mozok. Over the brightest point of the glow the accent drops to about 3.6:1 and links to 4.1:1;
@@ -53,7 +57,9 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
   steps turn black and the quiet background of alerts disappears in the dark mode.
 - **Text on solid state buttons** is black or white, whichever is easier to read. Mozok itself has white on
   red in the dark mode.
-- **Energy dashboard colours are left alone.** Their meaning (solar, grid, gas) is a Home Assistant convention.
+- **Energy dashboard colours are our own, their meaning is not.** Solar, grid, gas, water and battery stay easy to tell
+  apart, in tones of the Mozok chart and state colours: solar is the warning yellow, gas the orange and the grid the blue
+  of the charts, low-carbon the green of success.
 
 ## The optional module
 
@@ -68,7 +74,8 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Date with time** fits into its card. Home Assistant 2026.12 lets it stick out by about 35 px in a 381 px
   wide card with the default theme too.
 - **Sliders**: the filled part is as round as the slider, its handle is a dot in the centre of the round end,
-  so at zero a full circle remains. The dot stays under the finger: the module also corrects how the slider reads the pointer.
+  so at zero a full circle remains. The dot stays under the finger: for this the module changes **how the slider turns the
+  pointer into a value**, see the README. It is the only change beyond the look.
 - **Big switches**: the knob is quiet while off. **Players** without a cover look like other cards.
 - **Gauges**: a thinner scale, 8 instead of 12, with round ends. The end of a value without a needle is round too and reaches half a stroke further.
 - **Button card**: side margins for the name, two lines at most. **Row of buttons**: 40 px high, a circle when there is no name.
@@ -85,7 +92,15 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Cards that do something** get brighter under the mouse and slightly smaller while pressed. Controls inside a card
   do not press the card.
 - **Movement**: switches end with a small swing, views and dialogs appear softly.
-- **Attention**: alert cards, error messages, a triggered alarm and a jammed lock breathe slowly. Nothing else moves by itself.
+- **Attention**: alert cards, error messages, a triggered alarm and a jammed lock breathe slowly. They are the only ones to ask for attention.
+- **Glow**: what is on, measured or alarming glows in its own colour; a lamp lights its tile the more the brighter it is.
+- **Charts**: the font of the theme, quiet labels, only level lines, a soft fill under a single line, solid bars.
+- **Energy card**: lines and circles with a flow glow, lines without one step back.
+- **The home is alive**: the glow behind the glass follows the sun and turns red while an alarm is triggered; a reading that
+  changes lights up briefly, at most every 30 seconds; the icon of a running fan turns, faster at a higher speed; a tile
+  that heats or cools breathes four times and then stays lit.
+- **Light under the mouse**: the edge of a card lights up near the pointer, a press spreads light from the finger.
+- **Opening**: cards arrive one after another, a dialog grows out of the card that opened it.
 - **Dialogs** use the font of the theme.
 
 With reduced motion switched on in the system nothing of this moves; an alarm keeps its steady tint.
@@ -98,7 +113,7 @@ Assistant's components. If one is renamed, that element goes back to its standar
 
 ## Known limitations
 
-Charts keep Roboto, and so do dialogs without the module: the page and the chart component name that font
+Without the module charts and dialogs keep Roboto: the page and the chart component name that font
 directly, not through a variable. Table digits (`tabular-nums`) and heading weights have no variables either.
 
 Only in *Mozok*, because of the glass:
