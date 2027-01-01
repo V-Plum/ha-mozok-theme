@@ -22,7 +22,9 @@ const blocks = {
   "ha-more-info-dialog": `
     .content-wrapper { container-type: inline-size; }
     .content { scrollbar-gutter: auto; overflow-x: hidden; }
-    .content > * { box-sizing: border-box; width: 100cqi; }`,
+    .content > * { box-sizing: border-box; width: 100cqi; }
+    /* these two reach the edges */
+    .content > ha-more-info-add-to, ha-adaptive-dialog.camera .content > * { width: auto; }`,
   "ha-selector-location": `
     ha-locations-editor { display: block; border-radius: 16px; overflow: hidden; }`,
   // Lies over the text of its row: the soft accent needs something opaque below.

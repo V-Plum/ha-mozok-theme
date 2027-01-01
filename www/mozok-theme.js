@@ -60,7 +60,9 @@ const blocks = {
   "ha-more-info-dialog": `
     .content-wrapper { container-type: inline-size; }
     .content { scrollbar-gutter: auto; overflow-x: hidden; }
-    .content > * { box-sizing: border-box; width: 100cqi; }`,
+    .content > * { box-sizing: border-box; width: 100cqi; }
+    /* these two reach the edges */
+    .content > ha-more-info-add-to, ha-adaptive-dialog.camera .content > * { width: auto; }`,
   "ha-selector-location": `
     ha-locations-editor { display: block; border-radius: 16px; overflow: hidden; }`,
   // Lies over the text of its row: the soft accent needs something opaque below.
@@ -533,6 +535,29 @@ const players = {
     :host { height: 1.4em; }`,
 };
 
+// Lists with a search field: quick search, the choice of an entity. The title of the group stays on top while its rows
+// scroll. It has no band of another colour: the rows end below it instead, only the scroll bar goes on beside it.
+const picker = {
+  "ha-section-title": `
+    :host { background-color: var(--mozok-title-fill, var(--ha-color-fill-neutral-quiet-resting)); }`,
+  "ha-picker-combo-box": `
+    :host { --mozok-title-fill: transparent; --mozok-list-bar: 90deg; }
+    :host(:dir(rtl)) { --mozok-list-bar: -90deg; }
+    .list {
+      --mozok-option-shape: inset(1px 8px round 14px);
+      --ha-list-item-active-background: color-mix(in srgb, var(--primary-text-color) 9%, transparent);
+    }
+    .section-title-wrapper:has(.show) + .list-wrapper .list {
+      mask: linear-gradient(transparent 28px, #000 36px),
+        linear-gradient(var(--mozok-list-bar), transparent calc(100% - 10px), #000 0);
+      border-top-color: transparent;
+    }
+    .section-title-wrapper:has(.show) + .list-wrapper .fade-top { display: none; }`,
+  // the fill of a row reaches from edge to edge, the text has a distance to them
+  "ha-list-item-option": `
+    :host([appearance="line"]) .base { clip-path: var(--mozok-option-shape, none); }`,
+};
+
 // The sidebar is a pane of glass that floats over the page, the current page a round mark in the accent colour. Every
 // layout reads the width of the sidebar from one variable, so the distance to the edges is added there.
 const shell = {
@@ -618,7 +643,7 @@ page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); --mo
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, shell, header, touch, pressing, motion, alarms, breathing];
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, shell, header, touch, pressing, motion, alarms, breathing];
 if (!window.mozokModule) {  // the module may be loaded twice
   window.mozokModule = true;
   const sheets = new Map();  // component: its style sheets
