@@ -1,5 +1,4 @@
-// Movement. All of it is left out when the system asks for reduced motion.
-const EASE = "cubic-bezier(0.2, 0, 0, 1)";  // as in Mozok
+// Movement. All of it sits in moving(), which leaves it out when the system asks for reduced motion.
 
 // A spring that comes to rest: the smaller the damping, the further it swings past the end (0.75: 3 %, 0.6: 9 %).
 const spring = (damping) => {
@@ -9,9 +8,6 @@ const spring = (damping) => {
 };
 const SOFT = spring(0.75);
 const LIVELY = spring(0.6);
-
-const moving = (styles) => Object.fromEntries(Object.entries(styles).map(
-  ([name, css]) => [name, `@media (prefers-reduced-motion: no-preference) {${css}}`]));
 
 const motion = moving({
   "ha-control-switch": `
@@ -42,7 +38,6 @@ const motion = moving({
 });
 
 // Only what really needs attention breathes, slowly: alert cards, error messages, a triggered alarm, a jammed lock.
-const ALARM = `ha-card:has(ha-tile-icon:is([data-domain="alarm_control_panel"][data-state="triggered"], [data-domain="lock"][data-state="jammed"]))`;
 const alarms = {  // the tint itself stays without motion; the icon no longer blinks, it used to vanish every second
   "hui-tile-card": `
     ${ALARM}::before {

@@ -52,6 +52,7 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
     l, c, h = t["accent"]
     ink = t["ink"]
     v1, v2, v3 = t["viz"]
+    l_viz = 0.7 if dark else 0.56
     loud = {}
     for name, key in (("danger", "crit"), ("warning", "warn"), ("success", "ok")):
         colour = oklch(*t[key])
@@ -139,6 +140,16 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "graph-color-1": v1,
             "graph-color-2": v2,
             "graph-color-3": v3,
+        },
+        "Energy: the same colours for sources, and as calm ones for the rest": {
+            "energy-grid-consumption-color": v1,
+            "energy-grid-return-color": oklch(l_viz, 0.13, 300),
+            "energy-solar-color": warn,
+            "energy-battery-out-color": v3,
+            "energy-battery-in-color": oklch(l_viz, 0.14, 350),
+            "energy-non-fossil-color": ok,
+            "energy-gas-color": v2,
+            "energy-water-color": oklch(l_viz, 0.1, 215),
         },
         "Solid state buttons": loud,
         "Palettes": {

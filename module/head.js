@@ -4,3 +4,14 @@
  * only the Mozok themes set, so other themes are not affected. In a browser without style queries nothing changes.
  */
 const WHEN = "@container style(--mozok-module: 1)";
+
+// Shared by several parts.
+const EASE = "cubic-bezier(0.2, 0, 0, 1)";  // as in Mozok
+const moving = (styles) => Object.fromEntries(Object.entries(styles).map(
+  ([name, css]) => [name, `@media (prefers-reduced-motion: no-preference) {${css}}`]));
+// what alarms: a triggered alarm, a jammed lock
+const ALARM = `ha-card:has(ha-tile-icon:is([data-domain="alarm_control_panel"][data-state="triggered"], [data-domain="lock"][data-state="jammed"]))`;
+// light of the theme: see glow.js
+const glowing = (styles) => Object.fromEntries(Object.entries(styles).map(
+  ([name, css]) => [name, `@container style(--mozok-halo: 1) and style(--mozok-trial: 1) {${css}}`]));
+const halo = (colour, share) => `color-mix(in srgb, ${colour} ${share}, transparent)`;

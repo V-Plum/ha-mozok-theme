@@ -6,6 +6,17 @@
  */
 const WHEN = "@container style(--mozok-module: 1)";
 
+// Shared by several parts.
+const EASE = "cubic-bezier(0.2, 0, 0, 1)";  // as in Mozok
+const moving = (styles) => Object.fromEntries(Object.entries(styles).map(
+  ([name, css]) => [name, `@media (prefers-reduced-motion: no-preference) {${css}}`]));
+// what alarms: a triggered alarm, a jammed lock
+const ALARM = `ha-card:has(ha-tile-icon:is([data-domain="alarm_control_panel"][data-state="triggered"], [data-domain="lock"][data-state="jammed"]))`;
+// light of the theme: see glow.js
+const glowing = (styles) => Object.fromEntries(Object.entries(styles).map(
+  ([name, css]) => [name, `@container style(--mozok-halo: 1) and style(--mozok-trial: 1) {${css}}`]));
+const halo = (colour, share) => `color-mix(in srgb, ${colour} ${share}, transparent)`;
+
 // Home Assistant gives the button card no side margins: a long name touches the edges. Two lines at most, the icon gives way.
 const buttons = {
   "hui-button-card": `
@@ -34,6 +45,111 @@ const buttons = {
       :host([has-icon]) .primary:has(> .label > slot) { flex: none; width: var(--ha-button-height); padding: 0; gap: 0; }
       .label:has(> slot) { display: none; }
     }`,
+};
+
+// Charts are drawn on a canvas, out of reach for styles: their options are changed on the way to ECharts instead.
+// Like in Mozok: quiet labels, only level lines, a soft fill under a single line, solid bars, a dot under the pointer.
+const fade = (colour) => ({ type: "linear", x: 0, y: 0, x2: 0, y2: 1,
+  colorStops: [{ offset: 0, color: `${colour}57` }, { offset: 1, color: `${colour}00` }] });
+// Bars of Home Assistant are pale and rely on their outline. Without it they need more strength: the main ones, and
+// less of it the earlier period (32) and the outer ones of minimum, mean and maximum (3F).
+const STRONGER = { "7f": "D0", "3f": "70", 32: "68" };
+const solid = (colour) => (/^#[0-9a-f]{8}$/i.test(colour)
+  ? colour.slice(0, 7) + (STRONGER[colour.slice(7).toLowerCase()] ?? colour.slice(7)) : colour);
+
+const calmAxes = (theme, read) => {
+  const label = { color: read("--secondary-text-color"), fontSize: 11 };
+  for (const name of ["categoryAxis", "valueAxis", "logAxis", "timeAxis"]) {
+    const axis = theme[name];
+    axis.axisLabel = { ...axis.axisLabel, ...label };
+    axis.nameTextStyle = { ...axis.nameTextStyle, ...label };
+    axis.axisLine = { show: false };
+    axis.axisTick = { show: false };
+  }
+  theme.timeAxis.splitLine.lineStyle = { color: "transparent" };
+  theme.textStyle.fontFamily = read("--ha-font-family-body");
+  const pointer = { color: read("--secondary-text-color"), type: "dashed", width: 1, opacity: 0.6 };
+  theme.timeAxis.axisPointer = { lineStyle: pointer };
+  theme.tooltip.axisPointer = { lineStyle: pointer, crossStyle: pointer };
+  theme.tooltip.borderWidth = 1;
+  theme.tooltip.padding = [8, 12];
+  theme.tooltip.backgroundColor = read("--mozok-menu-background");
+  theme.tooltip.extraCssText += `border-radius:${read("--ha-border-radius-md")};box-shadow:${read("--dialog-box-shadow")};`;
+  return theme;
+};
+
+const asLine = (series, alone, read) => {
+  const colour = series.color;
+  const thin = (series.lineStyle?.width ?? 1.5) === 1.5;  // 0 is an area without a line
+  return {
+    ...series,
+    lineStyle: { ...series.lineStyle, ...(thin && { width: alone ? 2 : 1.5 }), cap: "round", join: "round" },
+    areaStyle: series.areaStyle ?? (alone && !series.stack && !series.lineStyle?.type && /^#[0-9a-f]{6}/i.test(colour) ? { color: fade(colour.slice(0, 7)), origin: "start" } : undefined),
+    // shown for the point under the pointer only; among several lines it would catch the pointer and raise its line
+    ...(alone && series.symbol === "circle" && !series.showSymbol && thin && {
+      symbolSize: 9,
+      itemStyle: { ...series.itemStyle, borderColor: read("--card-background-color"), borderWidth: 2 },
+    }),
+  };
+};
+const asBar = (series, lit) => {
+  const style = (item) => ({ ...item, ...(item.color && { color: solid(item.color) }), borderWidth: 0 });
+  return {
+    ...series,
+    color: solid(series.color),
+    itemStyle: style(series.itemStyle ?? {}),
+    data: series.data?.map((item) => (item?.itemStyle ? { ...item, itemStyle: style(item.itemStyle) } : item)),
+    ...(lit && { emphasis: { ...series.emphasis, itemStyle: { shadowBlur: 10, shadowColor: series.color?.slice?.(0, 7) } } }),
+  };
+};
+// The timeline of states: round pieces with a gap between them.
+const asStrip = (series, read) => ({
+  ...series,
+  renderItem: (...args) => {
+    const drawn = series.renderItem(...args);
+    const piece = drawn?.type === "group" ? drawn.children[0] : drawn;
+    if (piece?.type === "rect") {
+      const width = piece.shape.width > 6 ? piece.shape.width - 2 : piece.shape.width;
+      const text = drawn.children?.[1];
+      if (text) text.style = { ...text.style, x: text.style.x + 4, fontFamily: read("--ha-font-family-body") };
+      piece.shape = { ...piece.shape, width, r: Math.min(5, width / 2) };
+    }
+    return drawn;
+  },
+});
+
+customElements.whenDefined("ha-chart-base").then(({ prototype }) => {
+  const { _createTheme: theme, _getSeries: list } = prototype;
+  if (!theme || !list || theme.mozok) return;  // another version of Home Assistant, or the module is loaded twice
+  const reader = (style) => (name) => style.getPropertyValue(name).trim();
+  prototype._createTheme = function (style) {
+    const made = theme.call(this, style);
+    const read = reader(style);
+    try { return read("--mozok-module") === "1" ? calmAxes(made, read) : made; } catch { return made; }
+  };
+  prototype._createTheme.mozok = true;
+  prototype._getSeries = function () {
+    const made = list.call(this);
+    const read = reader(getComputedStyle(this));
+    if (read("--mozok-module") !== "1" || !Array.isArray(made)) return made;
+    // the band between minimum and maximum belongs to its line
+    const alone = made.filter((s) => s.type === "line" && !s.stack?.startsWith("band-")).length === 1;
+    const lit = read("--mozok-halo") === "1" && read("--mozok-trial") === "1";
+    try {
+      return made.map((s) => (s.type === "line" ? asLine(s, alone, read) : s.type === "bar" ? asBar(s, lit)
+        : s.type === "custom" && s.renderItem ? asStrip(s, read) : s));
+    } catch { return made; }
+  };
+});
+
+const graphs = {
+  // marks in the legend are as pale as the bars were: their own shape once more makes them as strong
+  "ha-chart-base": `
+    .legend-toggle ha-svg-icon { filter: drop-shadow(0 0 0 rgb(from currentcolor r g b / 1)); }`,
+  // small graphs in tiles are drawings, here styles are enough: the fill fades out downwards
+  "hui-graph-base": `
+    .line { opacity: 1; }
+    .fill { opacity: 0.25; mask-image: linear-gradient(#000, transparent); }`,
 };
 
 // Links: the underline is faint at rest and bright under the pointer. Home Assistant has no hover for them at all.
@@ -279,6 +395,45 @@ const dialogs = {
     ha-tab-group { background: none; border-block: none; }`,
 };
 
+// The energy card, alive: what flows glows, a line with nothing in it steps back. Home Assistant draws the running dots
+// only when movement is allowed, so without them every line stays as it is.
+const flows = {  // dot: colour, line
+  gas: ["gas", "gas"],
+  water: ["water", "water"],
+  solar: ["solar", "solar"],
+  return: ["grid-return", "return"],
+  grid: ["grid-consumption", "grid"],
+  "battery-house": ["battery-out", "battery-house"],
+  "battery-solar": ["battery-in", "battery-solar"],
+  "battery-from-grid": ["grid-consumption", "battery-grid"],
+  "battery-to-grid": ["grid-return", "battery-grid"],
+};
+// circle: its colour and the dots that leave or reach it
+const ends = {
+  solar: ["solar", ".solar, .return:not([data-path=grid]), .battery-solar"],
+  grid: ["grid-consumption", ".grid, .return, .battery-from-grid, .battery-to-grid"],
+  battery: ["battery-out", ".battery-house, .battery-solar, .battery-from-grid, .battery-to-grid"],
+  gas: ["gas", ".gas"],
+  water: ["water", ".water"],
+};
+const list = (object, css) => Object.entries(object).map(css).join("\n");
+
+const energy = {
+  "hui-energy-distribution-card": `
+    @media (prefers-reduced-motion: no-preference) {
+      .flow path { stroke-opacity: 0.28; transition: stroke-opacity 400ms ${EASE}; }
+      ${list(flows, ([dot, [, line]]) => `.flow:has(.flow-dot.${dot}[data-path="${line}"]) #${line} { stroke-opacity: 1; }`)}
+      .flow:has(.flow-dot.return[data-path="grid"]) #grid { stroke-opacity: 1; }
+    }`,
+};
+const energyGlow = glowing({
+  "hui-energy-distribution-card": `
+    ${list(flows, ([dot, [colour]]) => `.flow-dot.${dot} { box-shadow: 0 0 10px 2px ${halo(`var(--energy-${colour}-color)`, "70%")}; }`)}
+    ${list(ends, ([name, [colour, dots]]) => `.card-content:has(.flow-dot:is(${dots})) .circle-container.${name} .circle {
+      box-shadow: 0 0 18px ${halo(`var(--energy-${colour}-color)`, "38%")};
+    }`)}`,
+});
+
 // Fields as in Mozok: a quiet surface with a hairline, radius 12, no line below.
 const fields = {
   "ha-input": `
@@ -398,6 +553,113 @@ const gauge = {
     /* that tiny stroke is round on both sides: cut the inner one, or the last level would look longer than it is */
     .level + .level:has(+ .needle) { clip-path: inset(0 -5px -5px -5px) fill-box; }`,
 };
+
+// Light, as under the rings of Mozok: only what is on, measured or alarming glows, in its own colour. Shadows do it almost
+// everywhere, as they are cheap to draw; only the arc of a gauge needs a filter. Mozok Solid sets --mozok-halo to 0.
+const glow = glowing({
+  "ha-gauge": `
+    .value { filter: drop-shadow(0 0 3.5px ${halo("var(--gauge-color)", "70%")}); }
+    .level[data-mozok-now] { stroke-dasharray: var(--mozok-length); filter: drop-shadow(0 0 3.5px var(--mozok-level)); }`,
+  // A lamp lights its tile: the brighter the lamp, the wider and stronger. --mozok-lamp is its brightness, 0 to 1.
+  "hui-tile-card": `
+    ha-card.active:has(ha-tile-icon[data-domain="light"]):not(:has(ha-tile-container[focused])) {
+      --mozok-lit: var(--mozok-lamp, 0.6);
+      box-shadow: var(--ha-card-box-shadow), 0 0 calc(8px + 20px * var(--mozok-lit)) ${halo("var(--tile-color)", "calc(8% + 34% * var(--mozok-lit))")};
+      border-color: ${halo("var(--tile-color)", "calc(14% + 30% * var(--mozok-lit))")};
+      background-image: radial-gradient(circle 150px at var(--mozok-lamp-x, var(--mozok-side, 28px)) 28px, ${halo("var(--tile-color)", "calc(4% + 18% * var(--mozok-lit))")}, transparent);
+    }
+    ha-card:dir(rtl) { --mozok-side: calc(100% - 28px); }
+    ha-card:not(.active) { --mozok-slider-light: none; }
+    ${ALARM}::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: 0 0 26px ${halo("var(--tile-color)", "45%")};
+      pointer-events: none;
+    }`,
+  "hui-alert-card": `
+    ha-card.pulse { box-shadow: var(--ha-card-box-shadow), 0 0 26px ${halo("var(--ha-alert-color)", "45%")}; }`,
+  // The slider cuts off what reaches beyond it, so the light comes from a copy of the filled part below it.
+  "ha-control-slider": `
+    .container:has(.slider-track-bar.start)::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: calc(var(--control-slider-thickness) + var(--value) * (100% - var(--control-slider-thickness)));
+      border-radius: var(--control-slider-border-radius);
+      box-shadow: var(--mozok-slider-light, 0 0 14px ${halo("var(--control-slider-color)", "38%")});
+      pointer-events: none;
+    }
+    :host([vertical]) .container:has(.slider-track-bar.start)::before {
+      inset: auto 0 0;
+      width: auto;
+      height: calc(var(--control-slider-thickness) + var(--value) * (100% - var(--control-slider-thickness)));
+    }
+    /* from right to left Home Assistant turns --value of a horizontal slider round */
+    :host(:not([vertical])) .container:dir(rtl):has(.slider-track-bar.start)::before {
+      inset: 0 0 0 auto;
+      width: calc(var(--control-slider-thickness) + (1 - var(--value)) * (100% - var(--control-slider-thickness)));
+    }
+    @container style(--value: 0) {
+      :host([vertical]) .container::before, .container:dir(ltr)::before { opacity: 0; }
+    }
+    @container style(--value: 1) {
+      :host(:not([vertical])) .container:dir(rtl)::before { opacity: 0; }
+    }`,
+  "ha-control-switch": `
+    .switch[checked]:not([disabled]) .button { box-shadow: 0 0 14px ${halo("var(--control-switch-on-color)", "45%")}; }`,
+  "ha-switch": `
+    label.checked:not(.disabled) .switch { box-shadow: 0 0 10px ${halo("var(--primary-color)", "32%")}; }`,
+});
+const glowingMotion = moving(glowing({
+  "ha-control-slider": `
+    .container:not(.pressed)::before { transition: width 320ms ${EASE}, height 320ms ${EASE}; }`,
+  "hui-tile-card": `
+    ${ALARM}::after { animation: mozok-halo 3.6s ease-in-out infinite; }
+    @keyframes mozok-halo { 50% { opacity: 0.4; } }`,
+}));
+
+// Two things styles cannot know: how bright a lamp is, and which zone of a gauge the needle stands in.
+const after = (name, mark) => customElements.whenDefined(name).then(({ prototype }) => {
+  const original = prototype.updated;
+  if (original?.mozok) return;  // the module may be loaded twice
+  prototype.updated = function (...args) {
+    original?.apply(this, args);
+    try { mark(this); } catch { /* another version of Home Assistant: no glow here, nothing else may break */ }
+  };
+  prototype.updated.mozok = true;
+});
+after("hui-tile-card", (card) => {
+  const lamp = card.hass?.states[card._config?.entity];
+  if (!lamp?.entity_id.startsWith("light.")) return card.style.removeProperty("--mozok-lamp");
+  const share = (lamp.attributes.brightness ?? 255) / 255;
+  card.style.setProperty("--mozok-lamp", share.toFixed(2));
+  card.style.setProperty("--mozok-lamp-x", card._config.vertical ? "50%" : "");  // where the icon is
+});
+after("ha-gauge", (gauge) => {
+  const levels = gauge._sortedLevels ?? [];
+  // off the scale the needle stops at its end, in the first or the last zone that can be seen
+  const now = Math.max(0, levels.findLastIndex(({ level }) => level <= gauge.value && level < gauge.max));
+  const turn = (value) => Math.min(1, Math.max(0, (value - gauge.min) / (gauge.max - gauge.min))) * Math.PI * 40;
+  gauge.shadowRoot.querySelectorAll(".level").forEach((path, i) => {
+    const on = i === now;
+    path.toggleAttribute("data-mozok-now", on);
+    // every zone is drawn up to the end of the scale, under the next ones: cut it, or the whole scale would glow
+    const length = on && i + 1 < levels.length ? turn(levels[i + 1].level) - turn(levels[i].level) : 0;
+    path.style.setProperty("--mozok-length", length ? `${length} 999` : "none");
+    path.style.setProperty("--mozok-level", path.getAttribute("stroke"));
+  });
+});
+
+// On trial: the glow shows on the page "theme-test" only, until it has proved smooth on a phone.
+const trial = new CSSStyleSheet();
+trial.replaceSync("html[data-mozok-trial] { --mozok-trial: 1; }");
+const tryOut = () => document.documentElement.toggleAttribute("data-mozok-trial", location.pathname.endsWith("/theme-test"));
+window.addEventListener("location-changed", tryOut);
+window.addEventListener("popstate", tryOut);
+tryOut();
 
 // The header is part of the page, not a bar on it: no fill and no line while the page is at the top. Home Assistant fills
 // it with the colour of the sidebar on settings pages, which ends in a square corner next to the round pane.
@@ -603,8 +865,7 @@ const menus = {
     :host([appearance="checkbox"]) .base { isolation: isolate; }${row('[appearance="checkbox"]')}`,
 };
 
-// Movement. All of it is left out when the system asks for reduced motion.
-const EASE = "cubic-bezier(0.2, 0, 0, 1)";  // as in Mozok
+// Movement. All of it sits in moving(), which leaves it out when the system asks for reduced motion.
 
 // A spring that comes to rest: the smaller the damping, the further it swings past the end (0.75: 3 %, 0.6: 9 %).
 const spring = (damping) => {
@@ -614,9 +875,6 @@ const spring = (damping) => {
 };
 const SOFT = spring(0.75);
 const LIVELY = spring(0.6);
-
-const moving = (styles) => Object.fromEntries(Object.entries(styles).map(
-  ([name, css]) => [name, `@media (prefers-reduced-motion: no-preference) {${css}}`]));
 
 const motion = moving({
   "ha-control-switch": `
@@ -647,7 +905,6 @@ const motion = moving({
 });
 
 // Only what really needs attention breathes, slowly: alert cards, error messages, a triggered alarm, a jammed lock.
-const ALARM = `ha-card:has(ha-tile-icon:is([data-domain="alarm_control_panel"][data-state="triggered"], [data-domain="lock"][data-state="jammed"]))`;
 const alarms = {  // the tint itself stays without motion; the icon no longer blinks, it used to vanish every second
   "hui-tile-card": `
     ${ALARM}::before {
@@ -797,10 +1054,10 @@ document.documentElement.addEventListener("pointerleave", () => hover(null));
 // of the sidebar; the one of the theme is kept here under another name.
 const page = new CSSStyleSheet();
 page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); --mozok-header-background: var(--app-header-background-color); } }`);
-document.adoptedStyleSheets = [...document.adoptedStyleSheets, page];
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, page, trial];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing];
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs, energy, energyGlow];
 if (!window.mozokModule) {  // the module may be loaded twice
   window.mozokModule = true;
   const sheets = new Map();  // component: its style sheets

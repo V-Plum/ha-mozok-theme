@@ -1,13 +1,14 @@
 """Surfaces of the two variants: layered glass over a soft glow, or the same layers without transparency."""
 from .color import blend, oklch, rgba
-from .tokens import BLUR, HUE
+from .tokens import BLUR
 
 SCRIM = 0.32  # how dark Home Assistant makes the page behind a dialog
 
 
 def glow_colours(t: dict) -> tuple[tuple[str, float], tuple[str, float]]:
     """Colour and opacity of the two spots behind the content of every page; `body::before` in Mozok."""
-    return (oklch(0.7, 0.13, HUE), t["glow"]), (oklch(0.62, 0.12, HUE + 70), t["glow"] * 0.6)
+    hue = t["accent"][2]
+    return (oklch(0.7, 0.13, hue), t["glow"]), (oklch(0.62, 0.12, hue + 70), t["glow"] * 0.6)
 
 
 def _glow(t: dict) -> str:
@@ -39,5 +40,7 @@ def surfaces(t: dict, glass: bool) -> dict[str, dict[str, str]]:
             "ha-dialog-surface-backdrop-filter": blur,
             "ha-dialog-scrim-backdrop-filter": "none",
             "dialog-box-shadow": f"{edge}, {t['shadow_l']}",
+            # for the module: light around what is on, measured or alarming
+            "mozok-halo": "1" if glass else "0",
         },
     }

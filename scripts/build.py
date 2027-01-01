@@ -21,9 +21,17 @@ OUT = ROOT / "themes" / "mozok.yaml"
 MODULE = ROOT / "www" / "mozok-theme.js"  # one file, so that Home Assistant needs a single resource
 SHARED = {**COMMON, **SHAPE}
 MODES = {"light": (tokens.LIGHT, False), "dark": (tokens.DARK, True)}
-THEMES = {  # "Solid" is Mozok with the transparency switched off; also for slow tablets
-    name: {m: {**surfaces(t, glass), **mode(t, dark)} for m, (t, dark) in MODES.items()}
-    for name, glass in (("Mozok", True), ("Mozok Solid", False))
+HUES = {"Mozok": tokens.HUE, **{f"Mozok {name}": hue for name, hue in tokens.ACCENTS.items()}}
+
+
+def theme(hue: float, glass: bool) -> dict:
+    return {m: {**surfaces(u, glass), **mode(u, dark)}
+            for m, (t, dark) in MODES.items() for u in [tokens.tinted(t, hue)]}
+
+
+THEMES = {
+    **{name: theme(hue, True) for name, hue in HUES.items()},
+    "Mozok Solid": theme(tokens.HUE, False),  # with the transparency switched off; also for slow tablets
 }
 
 # text variable, background variable, minimum ratio (WCAG AA: 4.5 text, 3 icons and large shapes)
@@ -102,8 +110,8 @@ def problems(frontend: Path | None) -> list[str]:
                         ratio = contrast(v[f"ha-color-on-primary-{kind}"], below)
                         if ratio < 4.5:
                             found.append(f"{theme}, {m}: on-primary-{kind} on {fill} over {under} is {ratio:.2f}, needs 4.5")
-            if theme == "Mozok":
-                for colour, alpha in glow_colours(MODES[m][0]):
+            if theme in HUES:
+                for colour, alpha in glow_colours(tokens.tinted(MODES[m][0], HUES[theme])):
                     page = blend(colour, alpha, v["primary-background-color"])
                     for text, bg, least in GLOW_PAIRS:
                         under = page if bg == "primary-background-color" else opaque(v[bg], page)

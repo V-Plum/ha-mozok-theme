@@ -42,6 +42,9 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
   and alarm states keep their own colours.
 - **`amber-color` is not a Mozok token.** Home Assistant uses it for the sun, sunny weather and a marginal
   signal. It is yellower than the warning colour, so a sunny day does not look like a problem.
+- **Accents.** The five other accents of Mozok are themes of their own ("Mozok Teal" and so on): Home Assistant has no
+  setting a theme could read. Teal and green are 0.025 darker than in Mozok when light, or white text on them would be
+  below 4.5:1. Colours of states and charts are the same in all of them.
 - **Links in the light mode.** The accent is 4.3:1 on the window background, text should have 4.5:1. Links in
   markdown have their own variable and are a shade darker; all other links use `primary-color`, which stays
   exactly as in Mozok. Over the brightest point of the glow the accent drops to about 3.6:1 and links to 4.1:1;
