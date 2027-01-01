@@ -36,14 +36,15 @@ const asLine = (series, mains, read) => {
   const edge = mains > 0 && series.stack?.startsWith("band-");  // minimum or maximum: thinner than their average and below it
   return {
     ...series,
-    ...(alone && !edge && { z: 3 }),
+    // ECharts keeps what a later update leaves out, and a line stops being alone when another is shown again: always say it
+    z: series.z ?? (alone && !edge ? 3 : 2),
     lineStyle: { ...series.lineStyle, ...(thin && { width: edge ? 1 : alone ? 2 : 1.5 }), cap: "round", join: "round" },
     areaStyle: series.areaStyle ?? (alone && !series.stack && !series.lineStyle?.type && /^#[0-9a-f]{6}/i.test(colour) ? { color: fade(colour.slice(0, 7)), origin: "start" } : undefined),
     // shown for the point under the pointer only; among several lines it would catch the pointer and raise its line
-    ...(alone && series.symbol === "circle" && !series.showSymbol && thin && {
+    ...(series.symbol === "circle" && !series.showSymbol && thin && (alone ? {
       symbolSize: 9,
       itemStyle: { ...series.itemStyle, borderColor: read("--card-background-color"), borderWidth: 2 },
-    }),
+    } : { itemStyle: { ...series.itemStyle, borderWidth: series.itemStyle?.borderWidth ?? 0 } })),
   };
 };
 const asBar = (series, lit) => {

@@ -12,12 +12,14 @@ const tellApart = (data, read) => {
   const base = read("--graph-color-1").toLowerCase();
   for (const series of shown) {
     const line = series.type === "line";
-    const now = String(line ? series.color : series.itemStyle?.borderColor).toLowerCase();
+    const now = String(series.color).toLowerCase(), strength = now.slice(7);
     // a colour chosen in the card stays, and so do the lines left out on purpose around a band (00)
-    if (now !== base && now !== `${base}7f`) continue;
+    if (now.slice(0, 7) !== base || (line && strength === "00")) continue;
     const colour = read(`--graph-color-${PLACE[series.id.match(STATISTIC)[2]]}`);
-    series.color = line ? colour : `${colour}7F`;
-    if (!line) series.itemStyle = { ...series.itemStyle, borderColor: colour };
+    series.color = line ? colour : colour + strength;
+    if (!line) series.itemStyle = { ...series.itemStyle, borderColor: colour + (series.itemStyle?.borderColor?.slice(7) ?? "") };
+    // layers on top of each other; the band between minimum and maximum keeps the colour of the sensor
+    if (line && series.stack === "band-stacked" && series.areaStyle) series.areaStyle = { ...series.areaStyle, color: `${colour}3F` };
   }
 };
 

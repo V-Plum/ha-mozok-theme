@@ -18,10 +18,21 @@ const three = (id, c = "#338ced") => [line(`${id}-min`, `${c}7F`), line(`${id}-m
 test("one sensor: minimum, average and maximum differ", () => {
   assert.deepEqual(draw([...three("sensor.a"), line("sensor.a", "#338ced")]), ["#00a888", "#338ced", "#e76624", "#338ced"]);
 });
-test("bars: outline and filling", () => {
-  const bars = ["mean", "max"].map((t) => ({ id: `sensor.a-${t}`, type: "bar", color: "#338ced7F", itemStyle: { borderColor: "#338ced", borderWidth: 1.5 }, data: [] }));
-  assert.deepEqual(draw(bars), ["#338ced7F", "#e766247F"]);
-  assert.deepEqual(bars[1].itemStyle, { borderColor: "#e76624", borderWidth: 1.5 });
+test("bars keep the strength of their filling and outline, also without a legend", () => {
+  const bar = (type, fill, edge) => ({ id: `sensor.a-${type}`, type: "bar", color: `#338ced${fill}`, itemStyle: { borderColor: `#338ced${edge}`, borderWidth: 1.5 }, data: [] });
+  for (const edge of ["7F", "00"]) {
+    const bars = [bar("min", "3F", edge), bar("mean", "7F", ""), bar("max", "3F", edge)];
+    assert.deepEqual(draw(bars).map((c) => c.toLowerCase()), ["#00a8883f", "#338ced7f", "#e766243f"]);
+    assert.deepEqual(bars.map((b) => b.itemStyle.borderColor), [`#00a888${edge}`, "#338ced", `#e76624${edge}`]);
+  }
+});
+test("stacked lines: the layer has the colour of its line, a band keeps its own", () => {
+  const layer = (stack) => ({ ...line("sensor.a-max", "#338ced"), stack, areaStyle: { color: "#338ced3F" } });
+  for (const [stack, colour] of [["band-stacked", "#e766243F"], ["band-sensor.a", "#338ced3F"]]) {
+    const data = [line("sensor.a-mean", "#338ced"), layer(stack)];
+    draw(data);
+    assert.equal(data[1].areaStyle.color, colour);
+  }
 });
 test("several sensors keep a colour each", () => {
   const data = [...three("sensor.a"), ...three("sensor.b", "#e76624")];
