@@ -169,7 +169,7 @@ ACTIVITY = """(async () => {
   const events = [...Array(14)].map((_, i) => ({when: now - i * 40000, name: 'Low battery, digest ' + i, domain: 'automation',
     entity_id: 'automation.a', message: 'triggered', source: 'time'}));
   c.subscribeMessage = (cb, msg, ...rest) => msg.type === 'logbook/event_stream'
-    ? (setTimeout(() => cb({events}), 50), Promise.resolve(() => {})) : real(cb, msg, ...rest);
+    ? (setTimeout(() => cb({events: [...events].reverse()}), 50), Promise.resolve(() => {})) : real(cb, msg, ...rest);
   el._updateHass({states: {...el.hass.states, 'automation.a': {entity_id: 'automation.a', state: 'on',
     attributes: {friendly_name: 'Low battery'}, last_changed: new Date().toISOString(), last_updated: new Date().toISOString(),
     context: {id: '1', user_id: null, parent_id: null}}},

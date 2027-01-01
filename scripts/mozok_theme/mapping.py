@@ -121,6 +121,8 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "input-label-ink-color": t["muted"],
             "input-dropdown-icon-color": t["muted"],
             "input-idle-line-color": f"rgba({ink}, 0.3)",
+            # the state under the name of a tile: quieter than the name
+            "ha-tile-info-secondary-color": t["muted"],
             "ha-color-form-background": raised,
             "ha-color-form-background-hover": blend(t["text"], 0.05, raised),
             # for the module only: Home Assistant paints its field colour in layers, a translucent one gives stripes
