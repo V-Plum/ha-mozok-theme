@@ -74,6 +74,7 @@ Mozok keeps these styles; with Mozok on a single view only, dialogs keep the loo
 - **Activity**: rows are rounded and do not touch the edges of the card; the list ends under the date on top.
 - **Time fields**: the colon stands at the height of the digits, with and without labels.
 - **Menus** are lighter than what lies below them; the chosen row and the one under the pointer are rounded patches.
+  Rows of settings lists get such a patch under the pointer too, 4 px away from the edges of the card.
 - **Sidebar**: a floating pane of glass, 8 px wider than the standard one; the current page is a round mark in the accent.
 - **Cards that do something** get brighter under the mouse and slightly smaller while pressed. Controls inside a card
   do not press the card.
