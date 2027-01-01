@@ -12,6 +12,10 @@ const moving = (styles) => Object.fromEntries(Object.entries(styles).map(
   ([name, css]) => [name, `@media (prefers-reduced-motion: no-preference) {${css}}`]));
 // what alarms: a triggered alarm, a jammed lock
 const ALARM = `ha-card:has(ha-tile-icon:is([data-domain="alarm_control_panel"][data-state="triggered"], [data-domain="lock"][data-state="jammed"]))`;
+// light of the theme: see glow.js
+const glowing = (styles) => Object.fromEntries(Object.entries(styles).map(
+  ([name, css]) => [name, `@container style(--mozok-halo: 1) and style(--mozok-trial: 1) {${css}}`]));
+const halo = (colour, share) => `color-mix(in srgb, ${colour} ${share}, transparent)`;
 
 // Home Assistant gives the button card no side margins: a long name touches the edges. Two lines at most, the icon gives way.
 const buttons = {
@@ -391,6 +395,45 @@ const dialogs = {
     ha-tab-group { background: none; border-block: none; }`,
 };
 
+// The energy card, alive: what flows glows, a line with nothing in it steps back. Home Assistant draws the running dots
+// only when movement is allowed, so without them every line stays as it is.
+const flows = {  // dot: colour, line
+  gas: ["gas", "gas"],
+  water: ["water", "water"],
+  solar: ["solar", "solar"],
+  return: ["grid-return", "return"],
+  grid: ["grid-consumption", "grid"],
+  "battery-house": ["battery-out", "battery-house"],
+  "battery-solar": ["battery-in", "battery-solar"],
+  "battery-from-grid": ["grid-consumption", "battery-grid"],
+  "battery-to-grid": ["grid-return", "battery-grid"],
+};
+// circle: its colour and the dots that leave or reach it
+const ends = {
+  solar: ["solar", ".solar, .return:not([data-path=grid]), .battery-solar"],
+  grid: ["grid-consumption", ".grid, .return, .battery-from-grid, .battery-to-grid"],
+  battery: ["battery-out", ".battery-house, .battery-solar, .battery-from-grid, .battery-to-grid"],
+  gas: ["gas", ".gas"],
+  water: ["water", ".water"],
+};
+const list = (object, css) => Object.entries(object).map(css).join("\n");
+
+const energy = {
+  "hui-energy-distribution-card": `
+    @media (prefers-reduced-motion: no-preference) {
+      .lines path { stroke-opacity: 0.28; transition: stroke-opacity 400ms ${EASE}; }
+      ${list(flows, ([dot, [, line]]) => `.lines .flow:has(.flow-dot.${dot}[data-path="${line}"]) #${line} { stroke-opacity: 1; }`)}
+      .lines .flow:has(.flow-dot.return[data-path="grid"]) #grid { stroke-opacity: 1; }
+    }`,
+};
+const energyGlow = glowing({
+  "hui-energy-distribution-card": `
+    ${list(flows, ([dot, [colour]]) => `.flow-dot.${dot} { box-shadow: 0 0 10px 2px ${halo(`var(--energy-${colour}-color)`, "70%")}; }`)}
+    ${list(ends, ([name, [colour, dots]]) => `.card-content:has(.flow-dot:is(${dots})) .circle-container.${name} .circle {
+      box-shadow: 0 0 18px ${halo(`var(--energy-${colour}-color)`, "38%")};
+    }`)}`,
+});
+
 // Fields as in Mozok: a quiet surface with a hairline, radius 12, no line below.
 const fields = {
   "ha-input": `
@@ -513,10 +556,6 @@ const gauge = {
 
 // Light, as under the rings of Mozok: only what is on, measured or alarming glows, in its own colour. Shadows do it almost
 // everywhere, as they are cheap to draw; only the arc of a gauge needs a filter. Mozok Solid sets --mozok-halo to 0.
-const glowing = (styles) => Object.fromEntries(Object.entries(styles).map(
-  ([name, css]) => [name, `@container style(--mozok-halo: 1) and style(--mozok-trial: 1) {${css}}`]));
-const halo = (colour, share) => `color-mix(in srgb, ${colour} ${share}, transparent)`;
-
 const glow = glowing({
   "ha-gauge": `
     .value { filter: drop-shadow(0 0 3.5px ${halo("var(--gauge-color)", "70%")}); }
@@ -1018,7 +1057,7 @@ page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); --mo
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page, trial];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs];
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs, energy, energyGlow];
 if (!window.mozokModule) {  // the module may be loaded twice
   window.mozokModule = true;
   const sheets = new Map();  // component: its style sheets

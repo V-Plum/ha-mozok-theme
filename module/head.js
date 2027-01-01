@@ -11,3 +11,7 @@ const moving = (styles) => Object.fromEntries(Object.entries(styles).map(
   ([name, css]) => [name, `@media (prefers-reduced-motion: no-preference) {${css}}`]));
 // what alarms: a triggered alarm, a jammed lock
 const ALARM = `ha-card:has(ha-tile-icon:is([data-domain="alarm_control_panel"][data-state="triggered"], [data-domain="lock"][data-state="jammed"]))`;
+// light of the theme: see glow.js
+const glowing = (styles) => Object.fromEntries(Object.entries(styles).map(
+  ([name, css]) => [name, `@container style(--mozok-halo: 1) and style(--mozok-trial: 1) {${css}}`]));
+const halo = (colour, share) => `color-mix(in srgb, ${colour} ${share}, transparent)`;

@@ -1,9 +1,5 @@
 // Light, as under the rings of Mozok: only what is on, measured or alarming glows, in its own colour. Shadows do it almost
 // everywhere, as they are cheap to draw; only the arc of a gauge needs a filter. Mozok Solid sets --mozok-halo to 0.
-const glowing = (styles) => Object.fromEntries(Object.entries(styles).map(
-  ([name, css]) => [name, `@container style(--mozok-halo: 1) and style(--mozok-trial: 1) {${css}}`]));
-const halo = (colour, share) => `color-mix(in srgb, ${colour} ${share}, transparent)`;
-
 const glow = glowing({
   "ha-gauge": `
     .value { filter: drop-shadow(0 0 3.5px ${halo("var(--gauge-color)", "70%")}); }

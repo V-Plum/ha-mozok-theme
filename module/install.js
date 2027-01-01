@@ -5,7 +5,7 @@ page.replaceSync(`${WHEN} { body { font-family: var(--ha-font-family-body); --mo
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, page, trial];
 
 // One component may appear in several parts.
-const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs];
+const parts = [fields, sliders, switches, players, gauge, buttons, blocks, activity, alerts, menus, picker, dialogs, shell, header, touch, pressing, motion, alarms, breathing, glow, glowingMotion, graphs, energy, energyGlow];
 if (!window.mozokModule) {  // the module may be loaded twice
   window.mozokModule = true;
   const sheets = new Map();  // component: its style sheets
