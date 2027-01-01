@@ -813,9 +813,9 @@ const answering = glowing({
         --mozok-x: inherit;
         --mozok-y: inherit;
         mask: radial-gradient(circle 170px at var(--mozok-x) var(--mozok-y), #000, transparent);
-        animation: mozok-edge 250ms;
         pointer-events: none;
       }
+      @media (prefers-reduced-motion: no-preference) { :host([data-mozok-edge])::after { animation: mozok-edge 250ms; } }
       /* a card that hides what sticks out would cut the light off its own border */
       :host([data-mozok-edge][data-mozok-clips]) { overflow: clip !important; overflow-clip-margin: border-box !important; }
       /* a card with something to scroll: the ring would scroll along and bring scrollbars of its own, so the border itself lights up */
