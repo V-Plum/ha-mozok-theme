@@ -380,15 +380,16 @@ const MENU = `
       --wa-border-radius-s: 12px;`;
 // Rows of settings lists run from edge to edge. Only the highlight moves away from the edges: the text stays, and the
 // whole row still takes the click. The focus mark is a layer of its own, as the row itself cannot be smaller.
-const ROW = `
+// "kind" limits all this to one sort of the component.
+const row = (kind = "") => `
     :host { --ha-list-item-focus-radius: var(--mozok-row-radius, 18px); }
-    ha-ripple { inset: var(--mozok-row-inset, 4px); border-radius: var(--mozok-row-radius, 18px); }
-    :host(:focus-visible) .base, :host([active]:not([disabled])) .base {
+    :host(${kind || "*"}) ha-ripple { inset: var(--mozok-row-inset, 4px); border-radius: var(--mozok-row-radius, 18px); }
+    :host(${kind}:focus-visible) .base, :host(${kind}[active]:not([disabled])) .base {
       background-color: transparent;
       outline-color: transparent;
       animation: none;
     }
-    :host(:focus-visible) .base::before, :host([active]:not([disabled])) .base::before {
+    :host(${kind}:focus-visible) .base::before, :host(${kind}[active]:not([disabled])) .base::before {
       content: "";
       position: absolute;
       inset: var(--mozok-row-inset, 4px);
@@ -397,10 +398,10 @@ const ROW = `
       z-index: -2;
       pointer-events: none;
     }
-    :host([active]:not([disabled])) .base::before {
+    :host(${kind}[active]:not([disabled])) .base::before {
       background-color: var(--ha-list-item-active-background, var(--ha-list-item-focus-background));
     }
-    :host(:focus-visible) .base::before {
+    :host(${kind}:focus-visible) .base::before {
       outline: var(--ha-list-item-focus-width) solid var(--ha-color-focus);
       outline-offset: var(--ha-list-item-focus-offset);
     }
@@ -408,6 +409,7 @@ const ROW = `
     @container style(--ha-row-item-padding-inline: 0) {
       ha-ripple, :host .base::before { inset-inline: 0 !important; border-radius: 12px !important; }
     }`;
+const ROW = row();
 const ROW_BOX = `ha-list-item-button { --mozok-row-inset: 0px; --mozok-row-radius: var(--ha-border-radius-lg); }`;
 const menus = {
   "ha-dropdown": `
@@ -439,12 +441,29 @@ const menus = {
     ha-list-item-button.drag-selected { --mozok-row-inset: 0px; }`,
   "ha-panel-todo": `
     ha-list-item-button.selected { --mozok-row-inset: 0px; }`,
+  // Home Assistant fills these rows under the pointer as well
+  "ha-target-picker-item-row": `
+    .replaceable:hover { background-color: transparent; }`,
+  // the header of a group that can be folded, after a click on it
+  "ha-expansion-panel": `
+    .top.focused { position: relative; isolation: isolate; background: none; }
+    .top.focused::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      z-index: -1;
+      border-radius: 18px;
+      background: var(--input-fill-color);
+      pointer-events: none;
+    }`,
   // the tabs above the list are pills like every other choice of one in several
   "hui-map-overview": `${ROW_BOX}
     .tabs, .tabs .pill, .tabs button { border-radius: var(--ha-border-radius-pill); }`,
   "ha-list-item-option": `
     :host([appearance="line"]) .base { border-radius: 12px; }
-    :host([appearance="line"][selected]:not([disabled])) { color: var(--primary-text-color); }`,
+    :host([appearance="line"][selected]:not([disabled])) { color: var(--primary-text-color); }
+    /* rows with a check box, such as the filters of the history */
+    :host([appearance="checkbox"]) .base { isolation: isolate; }${row('[appearance="checkbox"]')}`,
 };
 
 // Movement. All of it is left out when the system asks for reduced motion.
