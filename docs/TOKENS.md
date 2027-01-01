@@ -33,10 +33,10 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
 - **Two themes.** *Mozok* is the glass. *Mozok Solid* has the same layers mixed with the window colour, without
   transparency, blur and glow: Mozok has the same switch, and blur can be heavy for a wall tablet.
 - **`card-background-color` stays solid in both.** Menus, tables and the sidebar use it, and they lie on top of
-  other content. Only `ha-card-background`, which cards and badges read first, is translucent.
+  other content. Only `ha-card-background` is translucent: cards, badges and a few panes inside them.
 - **The glow is `ha-panel-background`**, so it is behind every page, not only dashboards. A dashboard with its
   own background keeps it.
-- **The scrim has no `brightness()` filter.** Home Assistant darkens the page twice, Mozok once.
+- **The scrim is a colour, as in Mozok,** instead of the `brightness()` filter Home Assistant uses by default.
 - **"On" is the accent, not amber.** In Mozok a saturated colour means state, selection or action, and the
   warning colour means "attention". A lamp with its own colour still shows that colour. Climate modes, weather
   and alarm states keep their own colours.
@@ -44,7 +44,8 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
   signal. It is yellower than the warning colour, so a sunny day does not look like a problem.
 - **Links in the light mode.** The accent is 4.3:1 on the window background, text should have 4.5:1. Links in
   markdown have their own variable and are a shade darker; all other links use `primary-color`, which stays
-  exactly as in Mozok.
+  exactly as in Mozok. Over the brightest point of the glow the accent drops to about 3.6:1 and links to 4.1:1;
+  ordinary text stays above 4.5:1 everywhere.
 - **Own palettes instead of Home Assistant's formula.** The formula scales lightness from zero, so the darkest
   steps turn black and the quiet background of alerts disappears in the dark mode.
 - **Text on solid state buttons** is black or white, whichever is easier to read. Mozok itself has white on
@@ -55,6 +56,15 @@ against Home Assistant frontend `20261125.7` (Core 2026.12.4).
 
 Dialogs and charts keep Roboto: the page and the chart component name that font directly, not through a
 variable. Table digits (`tabular-nums`) and heading weights have no variables either.
+
+Only in *Mozok*, because of the glass:
+
+- The full-screen button of a code editor that sits in a card (developer tools, app settings) fills the card,
+  not the screen: an element with a blurred backdrop holds its fixed children. The blur stays, because without
+  it cards are hard to read on a dashboard with a picture behind.
+- In the trace graph of an automation the connecting lines are visible through the nodes.
+
+*Mozok Solid* has neither.
 
 The sidebar keeps its shape, and the corner radius of its items is the one of all small elements. The floating
 sidebar of Mozok needs more than theme variables.

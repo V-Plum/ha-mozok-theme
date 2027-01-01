@@ -12,7 +12,7 @@ from pathlib import Path
 
 from mozok_theme import tokens
 from mozok_theme.color import blend, contrast
-from mozok_theme.glass import surfaces
+from mozok_theme.glass import glow_colours, surfaces
 from mozok_theme.mapping import COMMON, mode
 from mozok_theme.shape import SHAPE
 
@@ -33,6 +33,14 @@ PAIRS = [
     ("primary-color", "primary-background-color", 4.3),
     *[(f"ha-color-on-{n}-loud", f"ha-color-fill-{n}-loud-resting", 4.5) for n in ("danger", "warning", "success")],
     *[(c, "card-background-color", 3) for c in ("success-color", "warning-color", "error-color", "amber-color", "mozok-unknown")],
+]
+# The same over the brightest point of the glow. Ordinary text keeps the full limit. The accent, links and state
+# icons are allowed slightly less: the colours are exactly those of Mozok and the spot is small.
+GLOW_PAIRS = [
+    *[(text, bg, 4.5) for text in ("primary-text-color", "secondary-text-color")
+      for bg in ("primary-background-color", "ha-card-background")],
+    *[(text, "primary-background-color", 3.5) for text in ("primary-color", "markdown-link-color")],
+    *[(c, "ha-card-background", 2.85) for c in ("success-color", "warning-color", "error-color", "amber-color")],
 ]
 
 # names the frontend puts together in code, whole palettes, and our own variables
@@ -75,6 +83,14 @@ def problems(frontend: Path | None) -> list[str]:
                 ratio = contrast(v[text], opaque(v[bg], v["primary-background-color"]))
                 if ratio < least:
                     found.append(f"{theme}, {m}: {text} on {bg} is {ratio:.2f}, needs {least}")
+            if theme == "Mozok":
+                for colour, alpha in glow_colours(MODES[m][0]):
+                    page = blend(colour, alpha, v["primary-background-color"])
+                    for text, bg, least in GLOW_PAIRS:
+                        under = page if bg == "primary-background-color" else opaque(v[bg], page)
+                        ratio = contrast(v[text], under)
+                        if ratio < least:
+                            found.append(f"{theme}, {m}: {text} on {bg} over the glow is {ratio:.2f}, needs {least}")
     if frontend:
         source = "\n".join(p.read_text("utf-8") for p in (frontend / "src").rglob("*.ts"))
         # a definition is not enough: the variable has to be read somewhere

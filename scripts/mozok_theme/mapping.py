@@ -115,6 +115,8 @@ def mode(t: dict, dark: bool) -> dict[str, dict[str, str]]:
             "scrollbar-thumb-color": f"rgba({ink}, 0.2)",
             "slider-track-color": f"rgba({ink}, 0.14)",
             "input-fill-color": t["hover"],
+            # sticky, rows scroll under it: has to be opaque
+            "table-header-background-color": raised,
             "input-ink-color": t["text"],
             "input-label-ink-color": t["muted"],
             "input-dropdown-icon-color": t["muted"],

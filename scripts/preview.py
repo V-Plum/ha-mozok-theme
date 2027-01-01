@@ -85,6 +85,8 @@ async def shoot(name: str, out: Path, themes: dict, variant: str) -> None:
 
                 async def js(code):
                     r = await call("Runtime.evaluate", expression=code, awaitPromise=True, returnByValue=True)
+                    if "exceptionDetails" in r:
+                        raise RuntimeError(f"{name}: {r['exceptionDetails']}")
                     return r.get("result", {}).get("value")
 
                 await call("Emulation.setDeviceMetricsOverride", width=width, height=height,

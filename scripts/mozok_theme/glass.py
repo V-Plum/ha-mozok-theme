@@ -7,12 +7,16 @@ def _rgba(hex_: str, alpha: float) -> str:
     return f"rgba({', '.join(map(str, to_rgb(hex_)))}, {round(alpha, 3)})"
 
 
+def glow_colours(t: dict) -> tuple[tuple[str, float], tuple[str, float]]:
+    """Colour and opacity of the two spots behind the content of every page; `body::before` in Mozok."""
+    return (oklch(0.7, 0.13, HUE), t["glow"]), (oklch(0.62, 0.12, HUE + 70), t["glow"] * 0.6)
+
+
 def _glow(t: dict) -> str:
-    """The two spots behind the content of every page; `body::before` in Mozok."""
-    accent = _rgba(oklch(0.7, 0.13, HUE), t["glow"])
-    second = _rgba(oklch(0.62, 0.12, HUE + 70), t["glow"] * 0.6)
-    return (f"radial-gradient(52vw 46vh at 88% 4%, {accent}, transparent 70%), "
-            f"radial-gradient(44vw 50vh at 30% 108%, {second}, transparent 70%), {t['base']} fixed")
+    accent, second = (_rgba(*c) for c in glow_colours(t))
+    # "fixed" on every layer: panes inside a page repeat this background and must continue the same picture
+    return (f"radial-gradient(52vw 46vh at 88% 4%, {accent}, transparent 70%) fixed, "
+            f"radial-gradient(44vw 50vh at 30% 108%, {second}, transparent 70%) fixed, {t['base']} fixed")
 
 
 def surfaces(t: dict, glass: bool) -> dict[str, dict[str, str]]:
